@@ -23,7 +23,9 @@ from `drive_c/drag` inside the prefix.
 |---|---|
 | `probe8.c`, `probe9.c` | the first working drivers of the exported API: `DRAGNew`, `DRAGInit`, `DRAGBegin`, `DRAGProcess`, `DRAGComplete`, `DRAGEnd`, with the info struct and the row callbacks |
 | `probe64.c` | logs the per-block instruction stream the DLL schedules during a full `DRAGProcess` run |
-| `probe69.c` | dumps the seven stage descriptors (0xd4 bytes each, at `base+0x7119c`) including their stage-name strings; compiled as `probe70.exe` it produced the program listing in GEM.md section 3 |
+| `probe69.c` | dumps the seven stage descriptors (0xd4 bytes each, at `base+0x7119c`) including their stage-name strings; compiled as `probe70.exe` it produced the program listing in GEM.md section 2 |
+| `probe84.c` | calls `FUN_10012c10` for the radial tables and then `FUN_100136a0` itself on a synthetic 3 x 289 complex buffer at strengths 0.0 / 0.3 / 0.5 / 1.0; its output is `testdata/core_*`, `testdata/tab_*` |
+| `probe85.c` | dumps the input LUT and its 256-entry noise table from a live pipeline run (`testdata/lut_1.bin`, `testdata/noisetab.bin`) |
 
 ## Why the harness mattered
 
