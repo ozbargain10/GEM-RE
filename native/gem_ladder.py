@@ -15,20 +15,24 @@ Usage:  python tests/gem_ladder.py [crop]
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 import tifffile
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-from nkfilm import gem  # noqa: E402
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))          # the bundled gem.py next to this file
+import gem  # noqa: E402
+
+ROOT = HERE.parent
 
 LADDER_HI = {1: 0.79, 2: 0.60, 3: 0.46, 4: 0.20}
 LADDER_VHI = {1: 1.55, 2: 1.02, 3: 0.66, 4: 0.21}
 
-FRAME = ROOT.parent / "gem-re" / "gem_pairs" / "gx0.tif"
+FRAME = Path(os.environ.get("GEM_FRAME",
+             ROOT.parent / "gem-re" / "gem_pairs" / "gx0.tif"))
 
 
 def band_powers(gray, crop, y0, x0):
