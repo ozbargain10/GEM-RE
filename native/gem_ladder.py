@@ -15,7 +15,6 @@ Usage:  python tests/gem_ladder.py [crop]
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -23,13 +22,13 @@ import numpy as np
 import tifffile
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gem  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from nkfilm import gem  # noqa: E402
 
 LADDER_HI = {1: 0.79, 2: 0.60, 3: 0.46, 4: 0.20}
 LADDER_VHI = {1: 1.55, 2: 1.02, 3: 0.66, 4: 0.21}
 
-FRAME = Path(os.environ.get("GEM_FRAME", "gx0.tif"))   # a GEM 0 scan, 4000 dpi 16-bit RGB
+FRAME = ROOT.parent / "gem-re" / "gem_pairs" / "gx0.tif"
 
 
 def band_powers(gray, crop, y0, x0):
