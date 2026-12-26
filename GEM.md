@@ -579,8 +579,8 @@ info[0x108] (byte, 0..100, "grain reduction")  ->  100 - v  ->  (100 - v) * 0.01
 
 and p4 is therefore bounded by [0, 1]. The field is filled in the host
 (NikonScan4.ds) by the virtual method that populates the info block before
-`DRAGInit`; the literal slider-to-`info[0x108]` table has not been located in
-the host yet.
+`DRAGInit`; the table was then measured directly from a live Nikon Scan
+session (below).
 
 Read from the host's disassembly, the binding is exact: `FUN_10019890` (the
 routine that builds the info block and calls `DRAGInit`) writes
@@ -606,14 +606,31 @@ found no other candidate. Closing this needs a live capture of the 284-byte
 block at GEM 1-4 (the same capture that gave the mode), or a debugger step of
 the host; it is not obtainable from the two images alone.
 
-The `LEVEL_P4` values in the port (1.678 / 1.195 / 0.879 / 0.322) are the
-slider-to-multiplier mapping fitted at the 2000-px crop. They are not the raw
-0..1 residue - level 1 and 2 exceed 1, which the DLL's p4 cannot do. That is a
-scale statement, not an error: the port's M is in the VST domain it builds
-itself, so the fitted number carries the domain's scale as well as the
-residue. If the level-1 residue is 1.00 then the port's magnitude is 0.596x the
-DLL's, and the implied residues are 1.00 : 0.712 : 0.524 : 0.192 - close to a
-100 / 70 / 50 / 20 % slider. Nothing in the DLL confirms those numbers.
+**The slider table, measured.** The residue the DLL receives for each slider
+setting was read out of a live Nikon Scan 4.0 session on the LS-4000 (the VM
+with the FireWire controller passed through): a debugger was attached to
+`Nikon Scan.exe`, breakpoints armed on `DRAGInit` (DRAGNKL1+0x1140, 0x1190,
+0x11d0), and the 284-byte info block dumped at each hit. The slider was moved
+1 -> 2 -> 3 -> 4 with a Preview after each, so each hit is one setting:
+
+| Digital GEM slider | `info[0x108]` | residue = 100 - v | p4 = residue * 0.01 |
+|---:|---:|---:|---:|
+| off (Post Processing unchecked) | 0 | 100 | 1.00 |
+| 1 | 40 (0x28) | 60 | 0.60 |
+| 2 | 60 (0x3c) | 40 | 0.40 |
+| 3 | 80 (0x50) | 20 | 0.20 |
+| 4 | 95 (0x5f) | 5 | 0.05 |
+
+So the slider is `v = 100 * (1 - (level - 1 + 1) / 5)` at the ends: 40, 60, 80,
+95 - and p4 = 0.60 / 0.40 / 0.20 / 0.05, linear from 0.60 down to 0.05, with
+1.00 when GEM is off. Nothing in the DLL derived these; they are the host's
+table, and this is the value the DLL's FUN_100136a0 actually gets.
+
+The port's fitted `LEVEL_P4` values (1.678 / 1.195 / 0.879 / 0.322) are a
+different scale: they were fitted assuming the port's own domains, and the
+measured p4s are what the DLL receives. Whether the port reproduces Nikon's
+ladder when the real p4s are plugged in (in the VST domain) is the test that
+follows.
 
 ### Not done
 

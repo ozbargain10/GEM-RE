@@ -1,0 +1,14 @@
+{
+  "source": "live Nikon Scan 4.0 session on LS-4000 (VM, FireWire passthrough), debugger breakpoint on DRAGInit, 284-byte info block dumped per GEM slider step",
+  "date": "2026-12-27",
+  "field": "info+0x108 (dword; low byte read by DRAGNKL1)",
+  "formula": "p4 = (100 - info[0x108]) * 0.01  ->  DAT_1032ae40  (SetGrainResidue)",
+  "levels": {
+    "off": {"slider": 0, "info_0x104": 1, "info_0x108": 0,  "residue": 100, "p4": 1.00},
+    "1":   {"slider": 1, "info_0x104": 1, "info_0x108": 40, "residue": 60,  "p4": 0.60},
+    "2":   {"slider": 2, "info_0x104": 1, "info_0x108": 60, "residue": 40,  "p4": 0.40},
+    "3":   {"slider": 3, "info_0x104": 1, "info_0x108": 80, "residue": 20,  "p4": 0.20},
+    "4":   {"slider": 4, "info_0x104": 1, "info_0x108": 95, "residue": 5,   "p4": 0.05}
+  },
+  "notes": "Read with attachdbg7.exe (harness/): findstr /n \"info+0x108\" c:\\drag\\initall.log gave lines 31 (off), 36 (GEM 1), 126 (GEM 2), 166 (GEM 3), 206 (GEM 4)."
+}
