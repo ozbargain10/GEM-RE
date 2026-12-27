@@ -54,6 +54,7 @@ through.
 | `vdrag.py` | drag helper for the same session (dragging the GEM slider) |
 | `attachdbg7.c` | first attach debugger: sets a `int3` breakpoint on the coring call inside a running `Nikon Scan.exe`, logs its arguments (`a1..a5`, where `a4` is the float strength and `a2` the mode), disarms after N hits |
 | `attachdbg9.c` | adds a one-shot breakpoint at the coring's return address and dumps the whole 3 x 289-float block in and out (`core_in.bin` / `core_out.bin`) |
+| `attachdbg2.c`, `attachdbg5.c`, `probe32.c` | earlier steps kept for the journal: the Debug-API attach with breakpoints on the three exports, the callback call sites, and the first coring probe (`docs/lab-results.md` refers to them) |
 | `attachdbg11.c` | the capture used for the four strengths: dumps input and output of a chosen hit (`attachdbg11.exe <pid> 2000`), so one scan gives one complete pair |
 | `attachdbg12.c` | records the block magnitude and gain at every Nth hit across a whole scan (the gain-sampling run) |
 
