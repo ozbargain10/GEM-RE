@@ -66,6 +66,47 @@ Next experiments (this file is updated as they are run):
 2. flat vs noisy regions - is the excess HF film grain / scanner noise that
    does not need to be ported?
 
+## Experiments on the HF excess (bounded no-find so far)
+
+**1. Order of operations - can one HF-raising curve after the coring do it?**
+
+Using the live GEM-3 coring gain (power, per band) and gx3/gx0, the extra
+amplification needed after the coring is:
+
+| cyc/px | 0.02-0.10 | 0.10-0.20 | 0.20-0.30 | 0.30-0.40 | 0.40-0.50 | 0.50-0.60 | 0.60-0.71 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| required extra, power | 0.92 | 1.00 | 1.69 | 3.80 | 14.9 | 26.8 | 41.0 |
+| amplitude | 0.96 | 1.00 | 1.30 | 1.95 | 3.87 | 5.17 | 6.41 |
+
+An unsharp mask reaches gain (1+a) at Nyquist, so this would need a = 6-40
+with the onset at 0.2 cyc/px - not a plausible sharpening, and no such stage
+exists in the 28-case DRAGProcess switch.  One curve cannot be an unsharp.
+
+**2. Flat vs textured blocks (is the excess grain/noise?)**
+
+32x32 block spectra, 256 blocks each, blocks split by gx0 local gradient:
+
+| region | 0.02-0.10 | 0.10-0.20 | 0.20-0.30 | 0.30-0.40 | 0.40-0.50 | 0.50-0.60 | 0.60-0.71 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| flat 25%     | 0.80 | 0.40 | 0.34 | 0.47 | 0.82 | 1.30 | 1.88 |
+| textured 25% | 0.97 | 0.65 | 0.48 | 0.61 | 1.05 | 1.62 | 2.46 |
+| all blocks   | 0.93 | 0.54 | 0.41 | 0.55 | 0.94 | 1.47 | 2.19 |
+
+The top-band excess is present in flat areas too (1.88x power) and slightly
+larger in textured areas (2.46x) - so it is not confined to grain areas, and
+is not noise that could be dismissed.  Mid-band attenuation is stronger in
+flat areas (0.34 vs 0.48), i.e. GEM removes grain more where grain dominates.
+
+**3. Ruled out earlier:** no sharpening/grain stage in the DRAGProcess switch;
+coring gain only ever written for g<1; WOLA is identity at gain 1; ROC needs
+Digital ICE (off in the ladder); channel-order permutations do not fix it;
+brightness/scale (means 58.5 vs 56.1, std 29.8 vs 31.0) do not.
+
+**Next candidate:** a Nikon Scan host-level stage outside DRAGNKL1 (the 8-bit
+output conversion / auto-levels / the Tools palette's Unsharp Mask option,
+which is enabled in the palette on the test VM), i.e. not part of the GEM
+algorithm and not to be ported into the native implementation.
+
 ## Where things are
 
 - `GEM-RE/` - repo: `GEM.md` (the full write-up, sections 1-10),
