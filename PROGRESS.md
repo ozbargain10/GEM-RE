@@ -362,3 +362,21 @@ Full-frame timing on M90q (one thread-bound numpy pass, GEM 3, domain vst,
 gx0.tif 3946x5959x3 uint8): **59.4 s wall, peak RSS 6.4 GB**.  The memory is
 the dense per-channel float32 block stacks; a chunked measure pass would bring
 it down if it ever matters.
+
+## 16-bit validation (27 Dec, in progress)
+
+All existing oracle captures (`testdata/live_gem{1..4}_{in,out}.bin`) are
+**8-bit**: they were taken with Nikon Scan at Bit Depth 8 (the info panel
+read "Bit Depth: 8").  They are not evidence for the 16-bit case.
+
+Nikon Scan was switched to **14 bit** via Scanner > Bit Depth > 14 bit; the
+panel then read "Bit Depth: 14, File Size: 135 MB" (LS-4000 is a 14-bit
+ADC, so 14 is the highest the driver offers - there is no 16-bit setting).
+The setting persists in the Nikon Scan profile.
+
+Port-side audit at 16-bit (host, no oracle needed): `reduce_rgb` accepts
+uint16, returns uint16, and does not downcast - on a synthetic uint16
+frame the output values are not multiples of 257 and span the full 16-bit
+range.  No 0-255 constant in the path: `white` is 255 for uint8 and 65535
+for uint16; the VST LUT is built over the measured vmax; density floor is
+1/65535.
