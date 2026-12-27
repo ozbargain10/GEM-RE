@@ -479,3 +479,10 @@ Retractions now written into GEM.md section 8 and 9:
 - Substituting the DLL's noise table directly into the port's weight gives the unweighted numbers exactly (L1 0.562 0.479 0.447 0.420 0.413): the weight cannot move the ladder.
 - Port's own u = round(sqrt(frame PSD)) spans 1..4875 (wrong in kind; the DLL's is a 500-bin histogram quantile) - left at WEIGHT_RATIO 0.
 - Recorded in GEM.md section 6 and the Not-done list.
+
+## Coring amount per crop: p3 flat, n drives it; DLL capture cross-check (28 Dec, 09:20 AEDT)
+
+- sblk/sigmas removed from the vst path in nkfilm/gem.py (dead; mis-paired lookup) - tests pass.
+- Per crop (g0, green, L3, strength 0.2): p3 median 0.4909/0.5015/0.5296; nB mean 0.694/0.982/3.221; p3*T1*n mean 0.110/0.161/0.543; g mean 0.109/0.155/0.485; gblend mean 0.287/0.324/0.588; T2 cap binds on 0.06%/0.7%/6.7% of bins.
+- Port's coring run on the DLL's own captures (live_gem1..4_in): g mean 0.634/0.452/0.252/0.107 vs DLL actual out/in 0.634/0.451/0.255/0.106, mean|diff| 0.005-0.014. Transcription verified on the real captures too; the captures' nB mean is 0.405-0.539 (quiet blocks).
+- So on g0 the port gives exactly what the DLL formula gives for these magnitudes; Nikon's region-uniform 0.52/0.56/0.55 is not produced by the coring on this data.

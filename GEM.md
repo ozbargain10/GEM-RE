@@ -1259,6 +1259,13 @@ matched the port is a verified coring and not a verified GEM.
   500-bin histogram quantile (section 6), so its weight would lift the low
   band by up to 1.75x where the DLL's is a sub-17 % correction; the weight is
   left at 0 until that table is ported.
+- The per-block strength map (`sblk`, from `_strength_lookup`) is built and
+  never read in the `vst` path - the coring takes only `p3`, `n` and the
+  radial tables - and its lookup was mis-paired (post-LUT density against
+  density-unit edges, so it was a constant 0).  Removed 2026-12-28.  What
+  makes the port's amount differ across the frame is `n`, the block
+  magnitude: `p3` is flat (0.49-0.53) over three crops of g0 while `nB` runs
+  0.69 / 0.98 / 3.22 and the blended gain 0.287 / 0.324 / 0.588.
 - The size of the top-band suppression in Nikon's output (section 8): the
   port is short there by 1.8x at level 1 rising to 13x at level 4, while its
   grain-band numbers are within ~1.4x.  The shape is the coring's (the DLL's
