@@ -772,6 +772,25 @@ actually is; something either before or after the coring (a grain
 re-synthesis, or the way the block result is recombined) must put part of
 the hi band back.  That is the next thing to find.
 
+### The filter shape: Nikon vs the coring
+
+Radial PSD ratio of the real Nikon output (gx3 / gx0, 512x512 crop, green),
+against the port's mode-6 coring at strength 0.20 (same crop, VST domain):
+
+    cycles/px      0.02-0.07  0.07-0.12  0.12-0.17  0.17-0.21  0.21-0.26  0.26-0.31  0.31-0.36  0.36-0.41  0.41-0.46  0.46-0.51
+    Nikon GEM 3       0.937      0.659      0.464      0.371      0.371      0.411      0.490      0.627      0.854      1.186
+    port coring       0.667      0.321      0.209      0.154      0.125      0.102      0.086      0.070      0.055      0.049
+
+Nikon's is a shallow band-limited dip: strongest around 0.17-0.21 cyc/px,
+recovering both below and above, back past 1.0 at Nyquist.  The port's is a
+monotonic low-pass that keeps falling.  The two shapes disagree in kind, not
+just in depth - so the difference is not a strength setting.
+
+Also measured this turn: real CORING calls per scan = 20082 against 1753
+DRAGProcess calls so far in the log (about 11.5 per call), and the 5th
+argument `a5` alternates 1/0 over successive calls (first channel vs the
+rest); a3 (the channel mask) is 0x101 for the first block and 0xfa0 later.
+
 ### Not done
 
 - The ROC-side modes (`SetROCAdjustment` stores to 0x1032ae44 and nothing in
