@@ -380,3 +380,15 @@ frame the output values are not multiples of 257 and span the full 16-bit
 range.  No 0-255 constant in the path: `white` is 255 for uint8 and 65535
 for uint16; the VST LUT is built over the measured vmax; density floor is
 1/65535.
+
+27 Dec 15:00 - FireWire rebind tried.  The blocker was not the scanner: qemu
+(pid 1164184) was still alive holding /dev/vfio/2 while vm.pid was missing,
+so `vm.sh stop` said "not running" and the rebind's vfio-unbind block sat in
+D state.  Killed qemu, the bind completed: firewire_ohci owns 03:00.0,
+firewire_core created fw1 (GUID 0090b54001ffffff), firewire_sbp2 logged in
+to LUN 0000, /dev/sg0 appeared, nkscan.list_devices() -> [Device("/dev/sg0")].
+But a Session on /dev/sg0 reports media_loaded = False: the scanner itself
+says there is no film in it.  So the film holder needs re-seating by hand;
+nothing more can be done from software.  Controller handed back to vfio-pci
+(firewire-vm) with the VM stopped, ready for a fresh start once the film is
+back in.
