@@ -263,3 +263,33 @@ passes, but the complex output comparison is not clean, so the port should
 not yet be described as reproducing the DLL's captured output end to end.
 Next candidate: the radial/frequency tables or the noise weight near the
 lowest bins (the port's t1/n at r < 0.15).
+
+
+## Near-DC residual: bounded finding - it is the capture mapping, not the formula (27 Dec)
+
+Ultron asked two questions: (1) is the low-bin residual material or a
+boundary effect of the capture, (2) if stable, test a weight function.
+
+(1) SPREAD.  DLL low-bin gain (radius<0.16) by channel within a capture:
+L1 0.751/0.774/0.801 (6% spread), L2 0.625/0.665/0.696 (11%),
+L3 0.483/0.482/0.472 (2%), L4 0.298/0.343/0.378 (24%); per-bin std/mean
+over the band is 32% (L1).  So the band is noisy at the ~25% level.
+
+(2) WHERE THE RESIDUAL ACTUALLY LIVES.  Residual by row of the port's
+centred grid (mean |dll gain - port gain|, L1..L4):
+row 4 0.009-0.013, row 5 0.011-0.017, row 6 0.022-0.037,
+row 7 0.053/0.082/0.065/0.085, row 8 (DC row) 0.007-0.038.
+Complex output error, all bins vs excluding row 7 and the DC bin:
+L1 0.104 -> 0.019, L2 0.177 -> 0.031, L3 0.138 -> 0.016, L4 0.282 -> 0.054.
+
+So the whole residual sits in row 7 (f = -1) and the DC bin.  Row 7 is
+exactly the row the 17x17 -> 16x9 half-plane mapping cannot represent:
+the DLL's block is 17 frequencies (-8..+8), the port's rfft2 grid has 16
+(-8..+7); ifftshift(...)[:16,:9] drops the f = -1 row and feeds row 7 from
+f = -2 instead.  The DC bin has |in| = 0, so its gain ratio is undefined.
+
+Verdict: no weight/n change is warranted - the port's gain formula matches
+the DLL to 1.6-5.4% complex error on every row where the input mapping is
+sound.  The remaining near-DC discrepancy is a boundary artefact of
+comparing a 17x17 capture to the 16x16 rfft2 convention; not visible as a
+defect in the image (one radial bin at f = -1).
