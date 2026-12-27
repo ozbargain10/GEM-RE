@@ -38,6 +38,9 @@ without Windows, without the DLL, and without Nikon Scan.
 - **[testdata/](testdata/)** - the DLL's own tables and gain outputs, and the
   live captures (`live_gem{1..4}_{in,out}.bin` 8-bit, `live_gem{1,3}_14bit_*`
   14-bit) that the live-reference test checks against.
+- **[docs/](docs/)** - the working notes from the sessions (the Nikon Scan
+  ISO inventory, the ladder experiment, the lab journal, the VM build log),
+  verbatim, with a short index.
 - **[lab/sim_wola.py](lab/sim_wola.py)** - the analysis/synthesis chain
   (window, pedestal, overlap-add) used to show a gain-1 round trip is exactly
   the identity.

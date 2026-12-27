@@ -37,3 +37,30 @@ filter doing nothing. That cost most of a day before the callbacks were read.
 The harness is also how the stage program was found: the descriptors are built
 at init time and each carries its own stage name, so dumping them gave the
 seven measurement steps in execution order without any decompilation.
+
+## The live scanner (Nikon Scan 4 in a Windows VM)
+
+The probes above run the DLL on its own under Wine. The vectors that
+actually validate the port come from the other side: a real Nikon Scan 4
+scanning a real frame, with a breakpoint on the coring function so the block
+spectrum is dumped before and after `FUN_100136a0`. That needs the scanner,
+so it is done in a Windows 7 x86 VM with the FireWire controller passed
+through.
+
+| file | purpose |
+|---|---|
+| `vm.sh` | the qemu launcher: `start`, `stop`, `status`, and `firewire-host` / `firewire-vm` to move the VIA VT6306 (03:00.0) between `firewire_ohci` on the host and `vfio-pci` for the VM; VNC on 127.0.0.1:5900, monitor socket for `system_reset` |
+| `vtype.py` | drives the VM's desktop over VNC: `type "text"`, `key enter`, `click x y`, `dclick x y`, `pause s`, `capture file` - that is how Nikon Scan's sliders and menus were set without a hand on the mouse |
+| `vdrag.py` | drag helper for the same session (dragging the GEM slider) |
+| `attachdbg7.c` | first attach debugger: sets a `int3` breakpoint on the coring call inside a running `Nikon Scan.exe`, logs its arguments (`a1..a5`, where `a4` is the float strength and `a2` the mode), disarms after N hits |
+| `attachdbg9.c` | adds a one-shot breakpoint at the coring's return address and dumps the whole 3 x 289-float block in and out (`core_in.bin` / `core_out.bin`) |
+| `attachdbg11.c` | the capture used for the four strengths: dumps input and output of a chosen hit (`attachdbg11.exe <pid> 2000`), so one scan gives one complete pair |
+| `attachdbg12.c` | records the block magnitude and gain at every Nth hit across a whole scan (the gain-sampling run) |
+
+Practical notes: killing the debugger while its init/begin/process breakpoints
+are still armed crashes Nikon Scan on the next hit, so each strength is one
+fresh Nikon Scan launch. The 14-bit setting does not persist across a Nikon
+Scan restart (`Scanner > Bit Depth`, re-set it each time). The captured files
+are uploaded from the VM to the host with
+`powershell -command (new-object net.webclient).uploadfile(...)` to the
+qemu slirp host alias 10.0.2.2.
