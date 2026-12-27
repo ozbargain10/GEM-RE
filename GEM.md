@@ -733,6 +733,39 @@ That is the first time the coring has been validated against data the DLL
 produced itself, rather than against a synthetic buffer built to match the
 port's own conventions.
 
+### Scan-level coring blocks: the floor gain does NOT explain the ladder
+
+`attachdbg11` dumps the coring input/output at a chosen hit index
+(`attachdbg11.exe <pid> <hit>`).  Two full scans at GEM 3 (slider 3,
+strength 0.20) were captured, 6936 bytes each (3 x 289 complex):
+
+* hit 1   - magnitude mean 0.015 (ch0/ch1) / 0.247 (ch2); gain map = 0.20016
+  to 0.2029 everywhere on the 153-bin coring half plane - i.e. the gain
+  collapsed to the strength floor 0.2 (`g = min(p3*T1*n, T2)*(1-s) + s`,
+  with n so small the clamped term is ~0).  Data: live_scan_hit1_in/out.bin.
+* hit 6000 and hit 12000 (the last of ~12000 coring calls a scan makes) -
+  the block is all zeros (edge/padding blocks).  Data:
+  live_scan_hit6000_in/out.bin.
+
+A flat gain s over the coring half plane does NOT give the Nikon ladder:
+
+    s=0.60 -> 36.1%    s=0.40 -> 16.8%
+    s=0.20 ->  5.6%    s=0.05 ->  2.3%     (Nikon: 79 / 60 / 46 / 20)
+
+(measured by feeding a constant gain map through reduce_rgb with COH_MODE=6,
+2000-px crop, green hi band).  An earlier 46.0% reading of the same test was
+an artefact: COH_MODE was left at 3, so the chain branch ran and the fake
+coring was never called.
+
+So neither the preview block's graded map (19%) nor the scan's flat floor
+map (5.6%) accounts for the 46% hi-band retention the Nikon GEM 3 scan
+actually shows.  What remains unexplained is why the scan coring receives
+block magnitudes ~15x smaller than the preview one (0.02 vs 0.31) - the
+scan blocks are at or near the floor, so by themselves they would over-
+smooth.  Next: capture more hit indices in the interior of a scan
+(1000, 2000, 3000) to see whether the interior blocks are graded like the
+preview ones.
+
 ### Not done
 
 - The ROC-side modes (`SetROCAdjustment` stores to 0x1032ae44 and nothing in
