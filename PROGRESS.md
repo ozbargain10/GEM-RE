@@ -409,3 +409,19 @@ is built for vmax up to 65535 and the coring is float; a 16-bit TIFF through the
 CLI keeps uint16 output with genuine low-bit content (values are not multiples of
 257).  Nikon Scan's 14-bit setting does not persist across a restart of Nikon Scan
 (it resets to 8 bit and has to be set again in Scanner > Bit Depth).
+
+## GEM wired into the scan pipeline and the GUI (27 Dec)
+
+Until now GEM was only its own command (`nkfilm gem --rgb ...`); it is now part
+of the scan itself and of the GTK app:
+
+- `scan --gem L` and `auto --gem L` (L = 0..4, default 0 = off): after dust
+  removal and before the TIFF is written, `gem.reduce_rgb(arr, L)` runs on the
+  frame; the sidecar meta gains a `gem` block (level, k, strength,
+  coherence_mode, floor). `nkfilm/api.py scan()/auto()` pass it through.
+- GUI (`./filmgui`): a **GEM** dropdown beside Hardware ICE / WB (off, 1..4),
+  picked up by `_advanced()` and shown in the scan/auto confirmation text and
+  the log line.
+- test: `test_fake_scan_gem_applies_to_each_frame` in tests/test_core.py runs
+  the fake-scanner scan with and without `--gem 2`, checks the meta block and
+  that the green-channel high-frequency energy drops. 44 tests pass.
