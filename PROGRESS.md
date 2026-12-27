@@ -392,3 +392,20 @@ says there is no film in it.  So the film holder needs re-seating by hand;
 nothing more can be done from software.  Controller handed back to vfio-pci
 (firewire-vm) with the VM stopped, ready for a fresh start once the film is
 back in.
+
+## 14-bit validation done (27 Dec, 17:49 local)
+
+Nikon Scan's 14-bit output depth was captured through the VM oracle at GEM 1
+(strength 0.60) and GEM 3 (0.20), same coring breakpoint (attachdbg11 2000).
+Files: testdata/live_gem1_14bit_{in,out}.bin, testdata/live_gem3_14bit_{in,out}.bin.
+
+  GEM 1 14-bit  ch0 mean|diff| 0.0051  ch1 0.0073  ch2 0.0078
+  GEM 3 14-bit  ch0 mean|diff| 0.0105  ch1 0.0149  ch2 0.0167
+
+tests/test_gem_live_reference.py now runs both 8-bit and 14-bit pairs and PASSes
+(worst mean|diff| 0.0167, tolerance 0.05, unchanged).  The port needed no change:
+reduce_rgb takes the native dtype (uint16 white=65535, uint8 white=255), the LUT
+is built for vmax up to 65535 and the coring is float; a 16-bit TIFF through the
+CLI keeps uint16 output with genuine low-bit content (values are not multiples of
+257).  Nikon Scan's 14-bit setting does not persist across a restart of Nikon Scan
+(it resets to 8 bit and has to be set again in Scanner > Bit Depth).
