@@ -762,9 +762,15 @@ map (5.6%) accounts for the 46% hi-band retention the Nikon GEM 3 scan
 actually shows.  What remains unexplained is why the scan coring receives
 block magnitudes ~15x smaller than the preview one (0.02 vs 0.31) - the
 scan blocks are at or near the floor, so by themselves they would over-
-smooth.  Next: capture more hit indices in the interior of a scan
-(1000, 2000, 3000) to see whether the interior blocks are graded like the
-preview ones.
+smooth.  Interior block (hit 2000, GEM 3 scan): magnitudes 0.31 / 0.32 / 0.28
+(like the preview), gain map 0.20-0.34 over the half plane with DC 1.0,
+mean 0.253.  Data: live_scan_hit2000_in/out.bin.  Feeding that measured
+map (tiled over every block) through reduce_rgb gives 9.2% hi-band
+retention - still not 46%.  So the coring gain alone, however it is
+sampled, is about five times stronger in power than the Nikon GEM 3 scan
+actually is; something either before or after the coring (a grain
+re-synthesis, or the way the block result is recombined) must put part of
+the hi band back.  That is the next thing to find.
 
 ### Not done
 
