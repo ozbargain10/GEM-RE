@@ -57,6 +57,7 @@ through.
 | `attachdbg2.c`, `attachdbg5.c`, `probe32.c` | earlier steps kept for the journal: the Debug-API attach with breakpoints on the three exports, the callback call sites, and the first coring probe (`docs/lab-results.md` refers to them) |
 | `attachdbg11.c` | the capture used for the four strengths: dumps input and output of a chosen hit (`attachdbg11.exe <pid> 2000`), so one scan gives one complete pair |
 | `attachdbg12.c` | records the block magnitude and gain at every Nth hit across a whole scan (the gain-sampling run) |
+| `attachdbg13.c` | breakpoint on FUN_10016830 (the ROC unmix, opcode 0x0b): on the first hit with `first != 0` reads the mode word, the SetROCAdjustment gain, the six coefficients, ctx+0x2950 and dumps the ctx+0x2940 VST LUT and ctx+0x659c level LUT to c:\drag\live_*.bin. Attaches by itself (finds the pid that has DRAGNKL1 loaded); `attachdbg13.exe [pid] [maxhits]`. **Not yet exercised on a scan**: the VM lost its NIC in the attempt on 29 Dec (see roc-re/ROC.md) |
 
 Practical notes: killing the debugger while its init/begin/process breakpoints
 are still armed crashes Nikon Scan on the next hit, so each strength is one
