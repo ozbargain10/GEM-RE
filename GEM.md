@@ -1514,6 +1514,51 @@ record on the autofocus-drifted family, not an acceptance test.
   deviation from 1 is 0.28 flat vs 0.21 shipped, so the flat version is
   slightly worse on g0 and is NOT shipped - the clip band stays.
 
+## 10a. The stage beside the coring: the ROC unmix in opcode 0x0b (2026-12-29)
+
+`DRAGCore` opcode 0x0b (the "Apply ROC then Build and Apply Localcolor and Hist
+leveling LUTs" stage) is the row-level stage that runs immediately before the
+coring stage in the full program.  Per block it is:
+
+```
+FUN_10013f40   gather 16x16, three planes of 256 uint16 from the 16-bit input
+FUN_10016830   fade-correction colour-leakage unmix (the ROC step), VST domain
+FUN_100156a0   per-channel level LUT at ctx+0x659c/0x65a0/0x65a4 (ctx+0x2950.. ramp)
+FUN_10015ec0   only for modes 6, 7, 8, 0xc, 0xd, 0xe
+FUN_10018780   scatter back to the output rows
+```
+
+(the coring dispatch `FUN_10013dd0` is opcode 0x0c, not 0x0b; the two are
+neighbours in the program and share the ctx block.)
+
+The unmix is the one place `SetROCAdjustment` is read:
+
+```
+y    = LUT[ch][sample]                     per-channel VST LUT at ctx+0x2940/44/48
+k_i  = ctx[0x64+i] * roc                   ctx+0x64..0x78 from FUN_100192f0 (op-5 measure)
+                                           roc = float at 0x1032ae44 = SetROCAdjustment's arg
+outR = (yR - k4*yB - k0*yG) / sqrt(1 - k0^2 - k4^2)
+outG = (yG - k3*yR - k2*yB) / sqrt(1 - k2^2 - k3^2)
+outB = (yB - k5*yG - k1*yR) / sqrt(1 - k1^2 - k5^2)
+```
+
+Measured under Wine with `harness/probe107.c` on a gem0 crop (x 252..1721,
+y 350..2625, 8-bit x16): the fit is exact (residual 0) and linear in roc, and
+roc = 0 is the identity (out == LUT[in], max |diff| = 0).  The unmix is a few
+per cent of sample value over the slider's range and subtractive, so it is not
+what produces the large red lift of the gem0 -> gx0 pair - that is the LUT
+step next to it, which is not yet driven.  Full numbers, the coefficient
+formula and the gem0 stats are in `roc-re/ROC.md`, "The ROC algorithm,
+measured under Wine".
+
+Harness note for both stages: the DRAGProcess path in the probes only ever
+ran the measure program (opcodes 0x00..0x06) - the mode word is not the
+program id and `GetDRAGProcessInstructions` accepts ids 0..8 only.  Row-level
+stages are exercised by calling the functions directly (probe84/probe104 did
+it for the coring; probe107 does it for this unmix).  The VST LUT the unmix
+reads is the same `ctx+0x2940/44/48` table the coring uses, so the LUT setup
+must be the one the GEM work used.
+
 ## 10. Reproducing this
 
 - Unpacked install: `unshield` on the retail ISO, `Twain_Source/DRAGNKL1.dll`.
