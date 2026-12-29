@@ -26,6 +26,10 @@ from `drive_c/drag` inside the prefix.
 | `probe69.c` | dumps the seven stage descriptors (0xd4 bytes each, at `base+0x7119c`) including their stage-name strings; compiled as `probe70.exe` it produced the program listing in GEM.md section 2 |
 | `probe84.c` | calls `FUN_10012c10` for the radial tables and then `FUN_100136a0` itself on a synthetic 3 x 289 complex buffer at strengths 0.0 / 0.3 / 0.5 / 1.0; its output is `testdata/core_*`, `testdata/tab_*` |
 | `probe85.c` | dumps the input LUT and its 256-entry noise table from a live pipeline run (`testdata/lut_1.bin`, `testdata/noisetab.bin`) |
+| `probe107.c` | drives the ROC unmix row transform (FUN_10016830) directly on gem0 tiles and fits its coefficients at gains 0/1/5/10 |
+| `probe108.c`–`probe115.c` | the level stage: FUN_10016230 builds the ramp and per-channel level LUT from a reference image; these probes call it and FUN_100156a0 (the LUT apply) on crops and full frames, with k overrides, and score the result against the captured ROC pair |
+| `probe116.c` | dumps the 256-float noise table (0x10327860), the 256x256 statistic (0x100c02c0) and context head after a measure pass, then calls FUN_100183a0 (VST inlut builder) |
+| `probe117.c`–`probe119.c` | dump and rebuild the per-block measure records and the 256x256 statistic; probe118/119 add the 17x17 level tables, the packed spectrum layout and the block pixel dump; **probe119 fixes the input raster layout (3 planes, not interleaved)** |
 
 ## Why the harness mattered
 
@@ -57,7 +61,10 @@ through.
 | `attachdbg2.c`, `attachdbg5.c`, `probe32.c` | earlier steps kept for the journal: the Debug-API attach with breakpoints on the three exports, the callback call sites, and the first coring probe (`docs/lab-results.md` refers to them) |
 | `attachdbg11.c` | the capture used for the four strengths: dumps input and output of a chosen hit (`attachdbg11.exe <pid> 2000`), so one scan gives one complete pair |
 | `attachdbg12.c` | records the block magnitude and gain at every Nth hit across a whole scan (the gain-sampling run) |
-| `attachdbg13.c` | breakpoint on FUN_10016830 (the ROC unmix, opcode 0x0b): on the first hit with `first != 0` reads the mode word, the SetROCAdjustment gain, the six coefficients, ctx+0x2950 and dumps the ctx+0x2940 VST LUT and ctx+0x659c level LUT to c:\drag\live_*.bin. Attaches by itself (finds the pid that has DRAGNKL1 loaded); `attachdbg13.exe [pid] [maxhits]`. **Not yet exercised on a scan**: the VM lost its NIC in the attempt on 29 Dec (see roc-re/ROC.md) |
+| `attachdbg13.c` | breakpoint on FUN_10016830 (the ROC unmix, opcode 0x0b): on the first hit with `first != 0` reads the mode word, the SetROCAdjustment gain, the six coefficients, ctx+0x2950 and dumps the ctx+0x2940 VST LUT and ctx+0x659c level LUT to c:\drag\live_*.bin. Attaches by itself (finds the pid that has DRAGNKL1 loaded); `attachdbg13.exe [pid] [maxhits]` |
+| `attachdbg14.c`–`attachdbg18.c` | live ROC probes: breakpoints at FUN_100156a0 (level LUT apply) and FUN_10016230 (level LUT build), the gain watch (slider -> gain = slider/5), the fade stage FUN_100192f0 (runs only on a full scan, never on a preview) and the reference buffer dump (3 x 556 x 354 floats, packed). Results are POSTed inline to 10.0.2.2:8123 before anything touches the guest disk |
+| `attachdbg19.c`–`attachdbg24.c` | capture the unmix input/output blocks and the VST inlut (ctx+0x2940) on a live scan; attachdbg22 restores the trap byte and clears TF properly; attachdbg24 dumps 229 in/out block pairs (3 x 256 u16 in, f32 out) plus the reference - the data behind the end-to-end 16-bit proof (0.013 of 65535) |
+| `clickwin.c`–`clickwin4.c`, `dlgok.c` | drive Nikon Scan's own UI over VNC: ShowWindow the dialog parent, real cursor click on the Preview button and the Enable Post Processing checkbox (BM_CLICK and PostMessage do not work on the owner-drawn controls), case-insensitive text match in clickwin4 |
 
 Practical notes: killing the debugger while its init/begin/process breakpoints
 are still armed crashes Nikon Scan on the next hit, so each strength is one
