@@ -1262,6 +1262,20 @@ record on the autofocus-drifted family, not an acceptance test.
 
 ### Not done
 
+- **ROC (the NIKONS~1.0 / NIKON 4.0 DRAGNKL1.dll post-processing) is RE-complete and
+  blocked on one input.**  2026-12-29: the whole ROC chain is specified and verified
+  on real scanner data - stat -> noise table (FUN_10017140), noise -> VST inlut
+  (FUN_100183a0), and inlut -> unmix (FUN_10016830) -> level LUT (FUN_100156a0) on
+  229 live block pairs to 0.0128/65535, exact to float rounding (roc-re/ROC.md,
+  15:15-15:43 sections).  It is NOT portable to nkfilm because the 3 x 556 x 354
+  VST "normalisation statistics" reference - the buffer the level LUT is built from -
+  is produced by Nikon Scan's own host (callback FUN_10018390 of NikonScan4.exe) from
+  an 8-bit statistics image nkscan does not expose.  It is not the 285/500 dpi
+  prescan, not the 4000 dpi scan downsampled and not the discovery thumbnail: all
+  tested with a normalised cross-correlation that returns r = 1.0000 on a true match,
+  raw and VST, any scale 3.7-4.5, any of the 8 orientations (best r 0.62, noise floor
+  ~0.45).  The rest of ROC could be ported; the level stage cannot until that
+  statistics pass is identified.
 - The ROC-side modes (`SetROCAdjustment` stores to 0x1032ae44 and nothing in
   the DLL reads it - ROC is not implemented here).
 - The `FUN_1001d090` packed-FFT permutation is documented (section 3) but the
