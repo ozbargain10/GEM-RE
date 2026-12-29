@@ -17,7 +17,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from nkfilm import gem  # noqa: E402
 
-TESTDATA = "/home/dylan/AIWorkspace/GEM-RE/testdata"
+TESTDATA = "/home/dylan/AIWorkspace/PROJECTS/Coolscan/GEM-RE/testdata"
 
 
 def _load(path):

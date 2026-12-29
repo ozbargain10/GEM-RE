@@ -14,7 +14,7 @@ import sys
 import numpy as np
 import tifffile
 
-sys.path.insert(0, "/home/dylan/AIWorkspace/nkscan-film")
+sys.path.insert(0, "/home/dylan/AIWorkspace/PROJECTS/Coolscan/nkscan-film")
 from nkfilm import gem  # noqa: E402
 
 TILE, HOP = 16, 8
@@ -62,7 +62,7 @@ def roundtrip(plane, gain_fn=None, scale=2.0):
 
 
 def main():
-    img = tifffile.imread("/home/dylan/AIWorkspace/gem-re/gem_pairs/gx0.tif")
+    img = tifffile.imread("/home/dylan/AIWorkspace/PROJECTS/Coolscan/gem-re/gem_pairs/gx0.tif")
     plane = img[1000:1000 + 400, 1500:1500 + 400, 1].astype(np.float32)
 
     # 1. G = 1 round trip (identity check)
@@ -115,7 +115,7 @@ def run_coring(plane_rgb, strength=0.2, mode=6):
 
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "coring":
-    img = tifffile.imread("/home/dylan/AIWorkspace/gem-re/gem_pairs/gx0.tif")
+    img = tifffile.imread("/home/dylan/AIWorkspace/PROJECTS/Coolscan/gem-re/gem_pairs/gx0.tif")
     crop = img[1000:1000 + 400, 1500:1500 + 400].astype(np.float32)
     bands = [(0.02, 0.1), (0.1, 0.2), (0.2, 0.3), (0.3, 0.4), (0.4, 0.6), (0.6, 0.8)]
     g = crop[:, :, 1]
