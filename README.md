@@ -14,7 +14,7 @@ without Windows, without the DLL, and without Nikon Scan.
 |---|---|
 | Target | `DRAGNKL1.dll`, Nikon Scan 4.0.3 (LS-4000, IEEE 1394) |
 | Method | disassembly, Ghidra 11.3.2 decompilation, a Wine harness for the exported API, and a Windows 7 VM with the real Nikon Scan and the scanner attached for live captures |
-| Status | GEM recovered and implemented natively; the coring matches the DLL's own live output at all four slider steps (8-bit) and at two steps in 14-bit; the working implementation is `nkfilm/gem.py` in our scanner application (not public); ROC not started |
+| Status | GEM recovered and implemented natively; the coring matches the DLL's own live output at all four slider steps (8-bit) and at two steps in 14-bit; the working implementation is `nkfilm/gem.py` in our scanner application (not public); Digital ROC is in [ROC-RE](https://github.com/ozbargain10/ROC-RE) |
 
 ## What is here
 
@@ -77,6 +77,9 @@ No Nikon code, no binaries, no decompiler output. Everything here is
 described behaviour and an independent implementation of it.
 
 ## Related
+
+[ROC-RE](https://github.com/ozbargain10/ROC-RE) - Digital ROC, the colour
+restoration filter; the same DLL, analysed with the harness and the VM here.
 
 [nkscan](https://github.com/activexray/nkscan) is the open-source Nikon Coolscan
 driver a lot of this work was done alongside: the LS-4000 used for the live
