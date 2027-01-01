@@ -580,3 +580,17 @@ Retractions now written into GEM.md section 8 and 9:
   Shipped LUT: 0.23/0.09/0.04, 0.44/0.15/0.08, 0.33/0.12/0.06.
 - Noise-table LUT fixes the top band but under-filters the coarse bands;
   no single f9^2 fits both.  Not the missing piece on its own.
+
+## The DLL inlut + noise table dumped (1 Jan, 20:10 AEDT)
+
+- attachdbg23 on FUN_100183a0 during a GEM 4 / ROC 0 / 14-bit scan of g4b_16b:
+  `dbg23_inlut.bin` (3 x 65536 f32) and `dbg23_noise.bin` (3 x 256 f32, the
+  noise table at base+0x327860).
+- The noise table is real and per-channel: ch0 159..178..51, ch1 22..121..120,
+  ch2 8..149..148.
+- The DLL's inlut = integral of 1/(256 * noise(x)) - the generalised VST from
+  the noise table.  Shape agrees to 0.7 % on ch0, 10-30 % on ch1/ch2.
+- Scale: ~16x the port's clip-band VST LUT at low x (ratio 15.937 = 255/16
+  constant to x=4080, then 13.8 / 11.5 / 9.1 at 16k/32k/65k).  dll[65535] =
+  2.627 / 4.202 / 5.013.  The DLL normalises by that max (ctx+0x58).
+- Comparison script: `harness/cmp_inlut.py`.
