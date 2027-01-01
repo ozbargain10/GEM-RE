@@ -808,6 +808,7 @@ stays the records/stat input for a frame we can match.
   The unit is not merely busy any more - it now refuses the login. A front-panel power
   cycle of the LS-4000 is the next step; the VM stays stopped until the host login reads
   clean again.
+- 03:02: the 240 s `perf4000 status` on a clean 02:57 login (`logged in to LUN 0000 (0 retries)`, `sg0` attached) ended in the driver's own ready timeout: `FireWire link looks down (timed out after 180s); reloading firewire_ohci and retrying once` then `cannot open: io error: No such file or directory`. The reload re-attached fw1 and SBP-2 login then failed six times (error status: 0:4). So the unit logs in but never answers TEST UNIT READY: the same refusal as 02:51. A 45 s wrapper only cuts the 180 s wait, so a probe needs a >= 200 s wrapper to reach the verdict. The host has no lever left; the LS-4000 needs a front-panel power cycle.
 - Also: the in-guest `agent.ps1` poll loop stopped (and out.txt was removed) at the moment
   `start "" Nikon Scan.exe` was issued; relaunching the agent via Win+R restored it.
 
