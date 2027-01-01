@@ -622,3 +622,14 @@ and comparing with `dbg23_noise.bin`:
   table itself does not match the DLL's** - worst on ch0.  That is the next
   thing to chase: the `stat`/`noise_table` chain in dllmeasure (FUN_100199e0 /
   FUN_100176b0), not FUN_100183a0.
+
+**Corrected 20:21 AEDT - the port's noise_table is exact.**  Feeding the DLL's
+own dumped stat (`dbg23_stat.bin`, 3 x 256 x 256 f32) into
+`dllmeasure.noise_table` reproduces `dbg23_noise.bin` exactly - corr 1.0000 on
+all three channels, first entries 159/22/8 identical.  The mismatch above
+comes from the *input*: the DLL's stat was computed on the live 14-bit scan of
+the frame at 20:06 (the one the attach was made on), not on the saved
+g4b_16b.tif from 18:45, so `records/stat` of g4b simply measures a different
+image.  What that does confirm: records -> stat -> noise_table -> inlut is the
+right chain and the noise_table transcription is bit-exact; the open question
+stays the records/stat input for a frame we can match.
