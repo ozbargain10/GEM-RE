@@ -797,8 +797,9 @@ stays the records/stat input for a frame we can match.
   before the vendor caps are reached (a 60 s wrapper just cuts the loop). The activity
   byte itself is in no artefact yet: one probe with `RUST_LOG=debug` would print the
   `waiting` line (mod.rs:656-658) and name it. That is a stuck unit state (left over from
-  the aborted scan / the killed guest session), which a SCSI device reset or a front-panel
-  power cycle clears; a stacked probe only repeats it.
+  the aborted scan / the killed guest session). The sysfs SCSI device reset was tried and
+  did not clear it (below); the only lever that has worked is removing the holder, and
+  failing that a front-panel power cycle. A stacked probe only repeats it.
 - 02:51: `echo 1 > .../device/reset` was refused silently and delete+rescan failed
   (`scsi_alloc_sdev: Allocation failure during SCSI scanning` - a kernel allocation
   failure in the scan path, not a device error, so it says nothing about the scanner),
