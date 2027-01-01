@@ -74,6 +74,7 @@ typedef TW_UINT16 (__stdcall *DSMENTRY)(TW_IDENTITY*, TW_IDENTITY*, TW_UINT32, T
 #define DAT_IDENTITY       0x0003
 #define DAT_PARENT         0x0004
 #define DAT_PENDINGXFERS   0x0005
+#define DAT_STATUS         0x0006
 #define DAT_SETUPFILEXFER  0x0007
 #define DAT_USERINTERFACE  0x0009
 #define DAT_IMAGEFILEXFER  0x0105
@@ -241,6 +242,36 @@ int main(int argc, char **argv) {
                 GlobalUnlock(cap.hContainer);
                 GlobalFree(cap.hContainer);
             }
+        }
+        dsm(&origin, NULL, DG_CONTROL, DAT_IDENTITY, MSG_CLOSEDS, &dest);
+        dsm(&origin, NULL, DG_CONTROL, DAT_PARENT, MSG_CLOSEDSM, NULL);
+        return 0;
+    }
+
+    if (!strcmp(argv[1], "online")) {
+        /* CAP_DEVICEONLINE = 0x100A: TWAIN status query, DG_CONTROL/DAT_STATUS/MSG_GET */
+        TW_CAPABILITY cap;
+        TW_UINT16 *p;
+        memset(&cap, 0, sizeof cap);
+        cap.Cap = 0x100A;
+        rc = call(DG_CONTROL, DAT_STATUS, MSG_GET, &cap);
+        printf("STATUS CAP_DEVICEONLINE rc=%u type=%u\n", rc, cap.ConType);
+        if (cap.hContainer) {
+            p = (TW_UINT16 *)GlobalLock(cap.hContainer);
+            printf("  type=%u n=%u value=%u\n", p[0], p[1], p[2]);
+            GlobalUnlock(cap.hContainer);
+            GlobalFree(cap.hContainer);
+        }
+        /* CAP_FEEDERLOADED = 0x1004: 1 = a frame is loaded */
+        memset(&cap, 0, sizeof cap);
+        cap.Cap = 0x1004;
+        rc = call(DG_CONTROL, DAT_CAPABILITY, MSG_GETCURRENT, &cap);
+        printf("CAP_FEEDERLOADED rc=%u type=%u\n", rc, cap.ConType);
+        if (cap.hContainer) {
+            p = (TW_UINT16 *)GlobalLock(cap.hContainer);
+            printf("  type=%u n=%u value=%u\n", p[0], p[1], p[2]);
+            GlobalUnlock(cap.hContainer);
+            GlobalFree(cap.hContainer);
         }
         dsm(&origin, NULL, DG_CONTROL, DAT_IDENTITY, MSG_CLOSEDS, &dest);
         dsm(&origin, NULL, DG_CONTROL, DAT_PARENT, MSG_CLOSEDSM, NULL);

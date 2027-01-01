@@ -786,3 +786,13 @@ stays the records/stat input for a frame we can match.
   submenu populates and Device > Eject greyed-out state track film presence
   (empty + Eject greyed = no film), while PnP error code stays 0 in both cases.
   Check those before rebooting a VM that may not be broken.
+- `twclient.exe list` does NOT prove the bus is alive: it only opens the DSM
+  and lists identities (the DS is registered and answers), never OPENDS.  With
+  Nikon Scan running, `twclient.exe caps` fails at OPENDS (rc=1) because the DS
+  is already open; with Nikon Scan closed it returns OPENDS rc=0 and the cap
+  list.  `twclient.exe online` (added 2 Jan 02:00) queries CAP_DEVICEONLINE
+  (DG_CONTROL/DAT_STATUS/MSG_GET, 0x100A) and CAP_FEEDERLOADED (0x1004):
+  CAP_DEVICEONLINE came back rc=0 but ConType 0 with INT16 0 and
+  CAP_FEEDERLOADED rc=1 - the Nikon DS does not implement either cleanly, so
+  the status probe is inconclusive and the GUI submenu state remains the only
+  working discriminator.
