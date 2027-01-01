@@ -783,6 +783,6 @@ stays the records/stat input for a frame we can match.
   clears a wedged FireWire pass-through.
 - Greyed Preview/Scan and empty Film Type submenu: the FireWire wedge and
   "no film loaded" look the same.  Discriminator: the Device > Film Type
-  submenu populations and Device > Eject greyed-out state track film presence
+  submenu populates and Device > Eject greyed-out state track film presence
   (empty + Eject greyed = no film), while PnP error code stays 0 in both cases.
   Check those before rebooting a VM that may not be broken.
