@@ -9,7 +9,7 @@ still open.
 
 ## Verified: the coring reproduces the DLL's own GEM-3 output
 
-`nkfilm.gem.dll_gem_coring` (native, no DLL) on a live-captured block spectrum
+`perf4000.gem.dll_gem_coring` (native, no DLL) on a live-captured block spectrum
 from a running Nikon Scan at GEM 3 (slider value 3, strength 0.20) reproduces
 the DLL's own gain map:
 
@@ -23,7 +23,7 @@ the DLL's own gain map:
   (3 x 289-bin complex block spectrum before/after `FUN_100136a0`,
   interleaved float32 re/im).  Captured by `harness/attachdbg11.c`
   (breakpoint on the coring call, dump of the spectrum before and after).
-- Test: `~/AIWorkspace/nkscan-film/tests/test_gem_live_reference.py`
+- Test: `~/AIWorkspace/PROJECTS/Coolscan/nkscan-film/tests/test_gem_live_reference.py`
   (tolerance mean |diff| < 0.05 per channel; PASS).
 - Earlier captures kept for regression: `testdata/live_coring_in.bin` /
   `live_coring_out.bin` (first block only, 918 floats, mode 6, strength 0.20),
@@ -144,7 +144,7 @@ consistent with the measured ladder; there is no missing HF stage to port.
 
 **6. The residual: the native port at the real strengths is ~2x too strong per level**
 
-`nkfilm.gem.reduce_rgb` with the measured strengths (0.60/0.40/0.20/0.05) and
+`perf4000.gem.reduce_rgb` with the measured strengths (0.60/0.40/0.20/0.05) and
 mode 6 coring, on the gx1 crop, band ratios vs its own input:
 
 | level | 0.05-0.10 | 0.10-0.20 | 0.20-0.30 | 0.30-0.40 | 0.40-0.50 | 0.50-0.60 | 0.60-0.71 |
@@ -168,7 +168,7 @@ power, i.e. amplitude vs power) in the strength/gain application.
 - `GEM-RE/` - repo: `GEM.md` (the full write-up, sections 1-10),
   `testdata/` (captures), `harness/` (debugger sources), `lab/` (simulations),
   `native/` (early prototypes).
-- `~/AIWorkspace/nkscan-film/` - the shipped port: `nkfilm/gem.py`.
+- `~/AIWorkspace/PROJECTS/Coolscan/nkscan-film/` - the shipped port: `perf4000/gem.py`.
 - `~/AIWorkspace/gem-re/` - scratch: `serve/` (VM uploads), `drag/` (probes).
 
 
@@ -232,7 +232,7 @@ at them.
 
 ## Shipped defaults switched to the DLL's real settings (27 Dec)
 
-`nkfilm/gem.py`: `COH_MODE = 6` and
+`perf4000/gem.py`: `COH_MODE = 6` and
 `LEVEL_STRENGTH = {0: 1.0, 1: 0.60, 2: 0.40, 3: 0.20, 4: 0.05}` - the mode
 and the strengths the DLL is actually called with (a4, measured at the
 coring call).  reduce_rgb now runs dll_gem_coring, the verified path.
@@ -350,7 +350,7 @@ captures are test fixtures only.
 
 ## Legacy fitted branch removed; full-frame timing (27 Dec, local)
 
-The mode-3 fitted path is gone from `nkfilm/gem.py`: `LEVEL_P4`, `CHAIN_MODES`,
+The mode-3 fitted path is gone from `perf4000/gem.py`: `LEVEL_P4`, `CHAIN_MODES`,
 `coherence_scalar`, `_dll_gain`, `cross_channel_blend` and `radial_weight`
 were deleted, and `reduce_rgb` now has one strength path - the mode-6 coring
 with the measured `LEVEL_STRENGTH` (0.60/0.40/0.20/0.05).  Nothing in the tree

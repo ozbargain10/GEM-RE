@@ -14,7 +14,7 @@ without Windows, without the DLL, and without Nikon Scan.
 |---|---|
 | Target | `DRAGNKL1.dll`, Nikon Scan 4.0.3 (LS-4000, IEEE 1394) |
 | Method | disassembly, Ghidra 11.3.2 decompilation, a Wine harness for the exported API, and a Windows 7 VM with the real Nikon Scan and the scanner attached for live captures |
-| Status | GEM recovered and implemented natively; the coring matches the DLL's own live output at all four slider steps (8-bit) and at two steps in 14-bit; the working implementation is `nkfilm/gem.py` in our scanner application (not public); Digital ROC is in [ROC-RE](https://github.com/ozbargain10/ROC-RE) |
+| Status | GEM recovered and implemented natively; the coring matches the DLL's own live output at all four slider steps (8-bit) and at two steps in 14-bit. The implementation ships in [Perf4000](https://github.com/ozbargain10/Perf4000) as `perf4000/gem.py`; Digital ROC is in [ROC-RE](https://github.com/ozbargain10/ROC-RE) |
 
 ## What is here
 
@@ -25,9 +25,9 @@ without Windows, without the DLL, and without Nikon Scan.
 - **[PROGRESS.md](PROGRESS.md)** - the working record: what was measured, how,
   what was ruled out, and what remains open (the scanned-ladder confound, the
   small levels-1/2/4 residual, 16-bit-at-other-strengths).
-- **[native/gem.py](native/gem.py)** - the implementation, a byte-for-byte
-  copy of the module shipped in nkscan as `nkfilm/gem.py`. Python/NumPy, MIT,
-  no Nikon code.
+- **[native/gem.py](native/gem.py)** - the implementation; the same module
+  that ships in Perf4000 as `perf4000/gem.py`. Python/NumPy, MIT, no Nikon
+  code.
 - **[native/test_coring_vs_dll.py](native/test_coring_vs_dll.py)** - the
   coring against vectors the DLL's `FUN_100136a0` produced itself (exact to
   float32 rounding).
@@ -81,11 +81,11 @@ described behaviour and an independent implementation of it.
 [ROC-RE](https://github.com/ozbargain10/ROC-RE) - Digital ROC, the colour
 restoration filter; the same DLL, analysed with the harness and the VM here.
 
-[nkscan](https://github.com/activexray/nkscan) is the open-source Nikon Coolscan
-driver a lot of this work was done alongside: the LS-4000 used for the live
-captures is driven by it as well as by Nikon Scan 4. nkscan does not implement
-Digital GEM; this repository is the algorithm an implementation would need, and
-anyone working on it in nkscan is welcome to use the notes and the code.
+[Perf4000](https://github.com/ozbargain10/Perf4000) - the scanner application
+this work was done alongside; it implements GEM (`perf4000/gem.py`), ROC and
+dust removal on top of [nkscan](https://github.com/activexray/nkscan), the
+open-source Nikon Coolscan driver that also drives the LS-4000 used for the
+live captures.
 
 ## Licence
 
