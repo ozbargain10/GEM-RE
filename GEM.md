@@ -12,6 +12,12 @@ says so.
 
 Date: 2027-01-02 (Australia/Melbourne).
 
+Status: parked. The remaining gap (the in-scan pre-curve frame, see the
+measure section) is not worth closing - GEM 4 is never used in practice,
+GEM 1 only. Everything up to dbg26 is settled and reusable; resuming needs
+one scan with harness/attachdbg26.exe after a front-panel power cycle of
+the LS-4000.
+
 ---
 
 ## 1. The API the host uses

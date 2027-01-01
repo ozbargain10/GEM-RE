@@ -857,3 +857,11 @@ stays the records/stat input for a frame we can match.
   untouched container - that was a wrong-message query, not evidence about the
   DS.
 
+
+## Parked (2 Jan 2027, 09:05 AEDT)
+
+- Work stopped by decision: GEM 4 is never used over GEM 1, so the last gap
+  (in-scan pre-curve frame) is not worth chasing. Records stand as pushed;
+  dbg26 not run. Resuming needs a front-panel power cycle of the LS-4000.
+- Leftover servers killed (upsrv 8124, xform_srv 8123, http.server 8125),
+  /tmp scratch and PROJECTS/Coolscan/serve removed.
