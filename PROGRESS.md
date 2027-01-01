@@ -865,3 +865,11 @@ stays the records/stat input for a frame we can match.
   dbg26 not run. Resuming needs a front-panel power cycle of the LS-4000.
 - Leftover servers killed (upsrv 8124, xform_srv 8123, http.server 8125),
   /tmp scratch and PROJECTS/Coolscan/serve removed.
+- Archived 2027-01-02 09:36-09:50 AEDT into `PROJECTS/Coolscan/_archive/` with
+  7z LZMA2 -mx=9 -md=256m -mmt=4 -snl (7z beat xz -9e, zstd -19 and zstd --long=27
+  on a 200 MB qcow2 slice: 55.5 / 56.9 / 63.9 / 61.0 MB). Five archives, all
+  7z t OK: win7vm.qcow2.7z 5.10G (from 14G), win7_iso.7z 2.23G (2.4G),
+  wine32.7z 536M (2.0G), gem_up_tools.7z 1.98G (2.9G), nkfilm_cmp.7z 2.08G
+  (2.0G) - 23.3G -> 11.9G. `-snl` is required: without it 7z follows wine32's
+  dosdevices/z: symlink (-> /) into /proc and the NAS. Originals kept until
+  deletion is confirmed.
