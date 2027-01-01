@@ -785,12 +785,16 @@ stays the records/stat input for a frame we can match.
   /dev/sg0, GUID 0090b54001ffffff). So the refusal was a stale SBP-2 login held by the
   wedged guest process, not the scanner's firmware; a front-panel power cycle is the
   fallback only if killing the holder and stopping the VM does not clear it.
-- 02:45: after that login, `perf4000 status` prints the device line and then hangs at the
-  vendor-caps step (also under `timeout 60`, and `perf4000 recover` likewise times out with
-  no output). Standard INQUIRY answers, a vendor CDB does not return. The capability call
-  lives in the external nkscan C extension, so there is nothing to tune from Python. A
-  process killed with a SCSI CDB outstanding can leave the sg device needing a reset, so a
-  single probe per cycle, not stacked ones.
+- 02:45 onward: after that login, `perf4000 status` prints the device line and then waits
+  (also under `timeout 60`, and `perf4000 recover` likewise times out with no output).
+  Diagnosed at 02:50: the process is in `hrtimer_nanosleep` - the 100 ms poll loop of
+  `run_cooperative` (session/mod.rs:659), not blocked in a CDB. `_open` waits up to
+  READY_TIMEOUT = 180 s for the unit to answer TEST UNIT READY (session/mod.rs:155), so a
+  scanner that keeps answering "Working" makes `status` look like a hang for three minutes.
+  The vendor CDB is therefore answered - the unit reports itself busy or not ready and never
+  settles. That is a stuck unit state (left over from the aborted scan / the killed guest
+  session), which a SCSI device reset or a front-panel power cycle clears; a stacked probe
+  only repeats it.
 - Also: the in-guest `agent.ps1` poll loop stopped (and out.txt was removed) at the moment
   `start "" Nikon Scan.exe` was issued; relaunching the agent via Win+R restored it.
 
