@@ -802,7 +802,8 @@ stays the records/stat input for a frame we can match.
   implement the standard feeder/online caps and the TWAIN route cannot
   discriminate film presence; the GUI submenu state remains the only working
   discriminator.  Evidence: harness/twain.h (vendored header) and
-  gem-re/vmserve/twonline.txt (the list/caps/online console output).  An
+  harness/twonline.txt (the list/caps/online console output, copy of
+  gem-re/vmserve/twonline.txt).  An
   earlier attempt used 0x100A/0x1004 with DAT_STATUS and returned rc=0 with an
   untouched container - that was a wrong-message query, not evidence about the
   DS.

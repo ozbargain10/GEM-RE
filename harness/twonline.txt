@@ -1,0 +1,64 @@
+----------------8df6818a506e4c0
+Content-Disposition: form-data; name="file"; filename="twonline.txt"
+Content-Type: application/octet-stream
+
+=== LIST 
+sizeof TW_IDENTITY=156 TW_CAPABILITY=8 TW_EVENT=6
+OPENDSM rc=0
+GETFIRST rc=0
+DS: id=193 mfr=Nikon Inc. family=Electronic Imaging product=Nikon Scan 4.0
+GETNEXT end rc=7
+=== CAPS 
+sizeof TW_IDENTITY=156 TW_CAPABILITY=8 TW_EVENT=6
+OPENDSM rc=0
+GETFIRST rc=0
+DS: id=196 mfr=Nikon Inc. family=Electronic Imaging product=Nikon Scan 4.0
+GETNEXT end rc=7
+OPENDS rc=0
+SUPPORTEDCAPS rc=0 type=3
+num=19
+cap 0x0000 cur rc=1 type=0
+cap 0x1108 cur rc=0 type=5
+   hdr type=7 n=2 first=13107 67 0
+cap 0x110c cur rc=0 type=5
+   hdr type=4 n=0 first=0 67 0
+cap 0x8001 cur rc=0 type=4
+   hdr type=12 n=1 first=0 0 0
+cap 0x8002 cur rc=1 type=0
+cap 0x0001 cur rc=0 type=5
+   hdr type=1 n=65535 first=65535 67 0
+cap 0x0100 cur rc=0 type=5
+   hdr type=4 n=0 first=0 67 0
+cap 0x1120 cur rc=0 type=5
+   hdr type=4 n=0 first=0 67 0
+cap 0x1112 cur rc=0 type=5
+   hdr type=38899 n=0 first=0 67 0
+cap 0x1111 cur rc=0 type=5
+   hdr type=38899 n=0 first=0 67 0
+cap 0x111f cur rc=0 type=5
+   hdr type=4 n=0 first=0 67 0
+cap 0x112b cur rc=0 type=5
+   hdr type=4 n=8 first=0 67 0
+cap 0x111c cur rc=0 type=5
+   hdr type=4 n=1 first=0 67 0
+cap 0x0101 cur rc=0 type=5
+   hdr type=4 n=2 first=0 67 0
+cap 0x0102 cur rc=0 type=5
+   hdr type=4 n=0 first=0 67 0
+cap 0x0103 cur rc=0 type=5
+   hdr type=4 n=0 first=0 67 0
+cap 0x1118 cur rc=0 type=5
+   hdr type=4 n=100 first=0 67 0
+cap 0x1119 cur rc=0 type=5
+   hdr type=4 n=100 first=0 67 0
+cap 0x1005 cur rc=1 type=0
+=== ONLINE 
+sizeof TW_IDENTITY=156 TW_CAPABILITY=8 TW_EVENT=6
+OPENDSM rc=0
+GETFIRST rc=0
+DS: id=199 mfr=Nikon Inc. family=Electronic Imaging product=Nikon Scan 4.0
+GETNEXT end rc=7
+OPENDS rc=0
+CAP_DEVICEONLINE (0x100f) rc=1 type=0
+CAP_FEEDERENABLED (0x1002) rc=1 type=0
+CAP_FEEDERLOADED (0x1003) rc=1 type=0
