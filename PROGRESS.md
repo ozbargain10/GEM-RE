@@ -518,3 +518,25 @@ Retractions now written into GEM.md section 8 and 9:
 - Acceptance run (full g0, reduce_rgb L3, 42.7 s, floor 0.4918): band ratios vs Nikon 0.94/0.94/
   0.90, 1.12/1.31/1.45, 1.02/0.91/0.78 - inside the 0.75-1.63 window.  test_core 45 passed,
   test_gem_live_reference PASS 0.0167.
+
+## TWAIN control of the VM's Nikon Scan (1 Jan, 18:00 AEDT)
+
+- Wrote `harness/twclient.c` (mingw, `i686-w64-mingw32-gcc -O2 -o twclient.exe twclient.c`):
+  `list` enumerates data sources, `caps` dumps every capability of the Nikon Scan 4.0 DS,
+  `scan <outfile> [cap=val ...]` sets caps and scans with ShowUI=0 to a TIFF file.
+  Constants must come from twain.h: MSG_GETFIRST 4, GETNEXT 5, SET 6, QUERYSUPPORT 8,
+  XFERREADY 0x101, CLOSEDSREQ 0x102, ENABLEDS 0x502, DISABLEDS 0x501, PROCESSEVENT 0x601,
+  TWFF_TIFF 0; structs are `#pragma pack(2)` (TW_IDENTITY = 156 bytes); MSG_OPENDS takes
+  `&sourceId` as pData, not NULL; calls are `DSM_Entry(&appId, &srcId, ...)` (DS) or
+  `(&appId, NULL, ...)` (DSM).
+- `harness/agent.ps1` is a small HTTP command loop for the guest: host writes `cmd.txt`
+  (token line + command lines) into the 8123 web root, agent runs it and POSTs `out.txt` to
+  8124; used with `vmserve/upsrv.py` (parses the multipart body).
+- Nikon Scan 4.0 DS caps (19): standard TWAIN only - no GEM/ROC/ICE capability exists.
+  0x8001/0x8002 are the only custom ones (0x8001 is an ENUMERATION of one TW_STR255
+  string). GEM/ROC are DS-internal settings (the Tool Palette sliders), not TWAIN caps.
+- `set cap 112b=14` (BITDEPTH) returns TWRC_FAILURE; 1118/1119 = 4000 return
+  TWRC_CHECKSTATUS (2). `MSG_ENABLEDS` with ShowUI=0 also returns 2 and the DS opens its
+  own Nikon Scan splash/window anyway, so the headless-scan path still needs work
+  (translate/dispatch messages, check TW_STATUS). A TW_IDENTITY with the wrong pack or a
+  NULL pData in MSG_OPENDS crashes the client (both fixed).
