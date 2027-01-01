@@ -675,3 +675,15 @@ stays the records/stat input for a frame we can match.
   3x65536).
 - Consequence: the 8-bit-calibrated port cannot be judged against the DLL on 16-bit frames until the
   LUT is normalised to a bit-depth-independent axis (or built the way the DLL builds it from the noise table).
+
+### 14-bit input transform test (1 Jan, 20:55 AEDT)
+
+- Substituting the DLL's own `dbg23_inlut.bin` for the port's VST LUT in
+  `reduce_rgb(...,4)` on `raw_16b.tif`: band ratios (coarse/mid/fine)
+  crop 600,600 0.165/0.072/0.033 (Nikon 0.163/0.073/0.045); crop 2200,2400
+  0.180/0.065/0.026 (Nikon 0.196/0.087/0.054); crop 1400,1600 0.385/0.096/0.049
+  (Nikon 0.272/0.088/0.057).  Port's own LUT: 0.405 / 0.401 / 0.245 coarse.
+- Port noise table vs DLL (same frame): ch0 59->24 vs 159->51; ch1 29->77 vs
+  22->120; ch2 34->72 vs 8->148.  Port `dllmeasure.stat` vs `dbg23_stat.bin`:
+  corr ~0, 7445 vs 785 nonzero cells.  records/stat is the next suspect.
+- perf4000 0.4.32 built and installed.
