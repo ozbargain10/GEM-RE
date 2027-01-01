@@ -778,7 +778,8 @@ stays the records/stat input for a frame we can match.
 - `perf4000 status` therefore reports no scanner, and `perf4000 recover` returns rc=0 with no output.
 - Handing the controller back to vfio-pci and booting the VM gives a FireWire device the guest
   cannot talk to: Nikon Scan 4.0 stalls on its splash ('Not Responding') and then dies.
-  No Preview/Scan, no scan, no dbg26 dump. A VM reboot does not help - the scanner needs a
+  No Preview/Scan, no scan, no dbg26 dump. A VM reboot is not expected to help (the refusal
+  comes from the target, as the host-side login shows) - the scanner needs a
   power cycle (front panel on/off) before the host login will succeed again.
 - Also: the in-guest `agent.ps1` poll loop stopped (and out.txt was removed) at the moment
   `start "" Nikon Scan.exe` was issued; relaunching the agent via Win+R restored it.
