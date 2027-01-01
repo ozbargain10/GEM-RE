@@ -540,3 +540,11 @@ Retractions now written into GEM.md section 8 and 9:
   own Nikon Scan splash/window anyway, so the headless-scan path still needs work
   (translate/dispatch messages, check TW_STATUS). A TW_IDENTITY with the wrong pack or a
   NULL pData in MSG_OPENDS crashes the client (both fixed).
+
+## Live GEM 4 14-bit capture with attachdbg11 (1 Jan, 18:50 AEDT)
+
+- VM: film re-inserted; Nikon Scan 4.0.3 -> Preview (auto focus) -> Post Processing on, GEM 4, ROC 0, Scanner Extras bit depth 14 -> Scan -> Save As `c:\drag\g4b_16b.tif` (141,297,368 B, 5959x3946 uint16, means 48701/25177/24120). Uploaded to `gem-re/vmserve/`.
+- attachdbg11 (rebuilt from source, i686-w64-mingw32-gcc) attached to Nikon Scan PID 2492, dump hit 2000: every CORING line logs `a4=3d4ccccd` (= 0.05) - the port's LEVEL_STRENGTH[4]. core_in11.bin / core_out11.bin (6,936 B) uploaded.
+- Port check: dll_gem_coring(..., 6, 0.05) matches the DLL pair to mean|diff| 0.0001 / 0.0000 / 0.0000 (max 0.002); p3 0.287. Files saved as `testdata/live_gem4_14bit_{in,out}.bin`; test_gem_live_reference now loops level 4 with the 14-bit files - PASS.
+- Consequence: the coring and its strength at GEM 4 are exact; the GEM 4 finest-band residual is outside the coring (spectrum weight / what follows).
+- The agent script got stuck when `start` spawned attachdbg11 (inherited stdout pipe held the cmd.exe /c open) - kill the child to release it; prefer `start "" /b ... <nul >nul`.

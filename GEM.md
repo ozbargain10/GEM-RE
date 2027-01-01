@@ -1368,6 +1368,19 @@ record on the autofocus-drifted family, not an acceptance test.
   produce a band that stops improving between two levels, so the missing
   piece is level-dependent and after the coring.  Still open.
 
+  **Live GEM 4 capture, 14-bit, ROC neutral (2027-01-01 18:45 AEDT).**  A fresh
+  Nikon Scan scan at GEM 4 with ROC neutral and Bit Depth 14
+  (`gem-re/vmserve/g4b_16b.tif`, 5959x3946 uint16, mean 48701/25177/24120) with
+  `attachdbg11` on DRAGNKL1+0x136a0: every coring call receives
+  `a4 = 0x3d4ccccd` = **0.05** - the strength the port uses for level 4 - and
+  the in/out pair at hit 2000 (block |F| ch0 mean 0.32 max 8.68, ch1 0.068 /
+  1.10, ch2 0.145 / 2.82; p3 0.287) reproduces
+  `dll_gem_coring(..., 6, 0.05)` to mean|diff| 0.0001 / 0.0000 / 0.0000 (max
+  0.002).  Saved as `testdata/live_gem4_14bit_{in,out}.bin`;
+  `tests/test_gem_live_reference` now checks level 4 at 14-bit (PASS, worst
+  0.0167 overall).  So the coring and its strength at GEM 4 are exact against
+  the DLL; the finest-band residual is in the stages outside the coring.
+
 - Magnitude limit of the verified coring: against probe103 (FUN_100136a0 on
   real Hermitian inputs) the port matches to 0.005-0.020 mean abs gain at
   block magnitudes 0.2-1.0, but diverges at magnitude 3.2 (0.059-0.118).  g0's
