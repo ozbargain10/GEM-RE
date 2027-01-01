@@ -871,5 +871,8 @@ stays the records/stat input for a frame we can match.
   7z t OK: win7vm.qcow2.7z 5.10G (from 14G), win7_iso.7z 2.23G (2.4G),
   wine32.7z 536M (2.0G), gem_up_tools.7z 1.98G (2.9G), nkfilm_cmp.7z 2.08G
   (2.0G) - 23.3G -> 11.9G. `-snl` is required: without it 7z follows wine32's
-  dosdevices/z: symlink (-> /) into /proc and the NAS. Originals kept until
-  deletion is confirmed.
+  dosdevices/z: symlink (-> /) into /proc and the NAS.
+- Originals deleted 2 Jan 10:44 AEDT (win7vm.qcow2, win7_ultimate_x86.iso,
+  gem-re/wine32, gem-re/up, gem-re/tools, gem-re/vmserve, nkfilm-f1-comparison,
+  nkfilm-gem-comparison); `_archive/` is now the only copy - extract with
+  `7z x` from PROJECTS/Coolscan before any resume. Disk 89G free.
