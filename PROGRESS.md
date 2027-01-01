@@ -730,3 +730,18 @@ stays the records/stat input for a frame we can match.
   measured the frame as passed in during the scan, while g4b_16b.tif is the
   saved, tone-curved output (port nmax 7143 vs DLL 24373).
 - Regression test added: tests/test_dllmeasure_p119.py (PASS).
+
+## Delegated: f9^2 confirmed, noise-table VST measured (1 Jan, 23:35 AEDT)
+
+- Free leg (Qwen): f92 = (1.05818, 1.05818, 1.18400) makes dllmeasure.frame_inlut
+  reproduce the DLL's p119 inlut to max|diff| 5e-4/1e-4/9e-4 (rel 1.4e-3, f32
+  drift).  n_int (225/225/238) is not in the wine log - it comes from the prior
+  solve in gem-re/up/nt_gate_f9.py; the port does not compute n_int yet.
+- Free leg (Qwen): gem.reduce_rgb(raw_16b, 4) with VST_NOISE_TABLE=True and that
+  f92 -> band ratios 0.697/0.412/0.197 @600,600; 0.824/0.502/0.281 @1400,1600;
+  0.787/0.534/0.279 @2200,2400.  Nikon: 0.163/0.073/0.045, 0.272/0.088/0.057,
+  0.196/0.087/0.054.  Clip-band LUT: 0.018/0.005/0.003, 0.138/0.022/0.012,
+  0.015/0.004/0.003.  The two LUTs bracket Nikon; neither is the DLL's own LUT
+  for this frame because the DLL measured a different frame (nmax 24373 vs
+  7143 on the saved TIFF).
+- Next: dump the DLL's input frame at FUN_10017140 entry in the VM.
