@@ -607,3 +607,18 @@ Retractions now written into GEM.md section 8 and 9:
   shape - whether calls map 1:1 to blocks in row-major order, or the DLL
   permutes/orders differently, is still open.  No claim about the pre-coring
   spectrum is made from the core dump.
+
+### Port noise_table vs the DLL's dumped noise table (20:20 AEDT)
+
+Feeding g4b_16b through the port's own chain (`dllmeasure.records/stat/noise_table`)
+and comparing with `dbg23_noise.bin`:
+
+- DLL ch0 is flat 159 for the first ~140 entries then falls to 92; ch1 rises
+  22 -> 120 and clamps; ch2 rises 8 -> 148 and clamps.
+- Port ch0 starts at 1 (not 159), mid 66, last 8; correlation with the DLL
+  ch0 is only 0.58 (port/dll median 0.195).  ch1 corr 0.945 (median 0.57),
+  ch2 corr 0.847 (median 0.34).
+- So the inlut shape was right (integral of 1/noise), but the **port's noise
+  table itself does not match the DLL's** - worst on ch0.  That is the next
+  thing to chase: the `stat`/`noise_table` chain in dllmeasure (FUN_100199e0 /
+  FUN_100176b0), not FUN_100183a0.
