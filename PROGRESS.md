@@ -791,12 +791,18 @@ stays the records/stat input for a frame we can match.
   `run_cooperative` (session/mod.rs:659), not blocked in a CDB. `_open` waits up to
   READY_TIMEOUT = 180 s for the unit to answer TEST UNIT READY (session/mod.rs:155), so a
   scanner that keeps answering "Working" makes `status` look like a hang for three minutes.
-  The vendor CDB is therefore answered - the unit reports itself busy or not ready and never
-  settles. That is a stuck unit state (left over from the aborted scan / the killed guest
-  session), which a SCSI device reset or a front-panel power cycle clears; a stacked probe
-  only repeats it.
+  `_open` prints the device line and then waits in `wait_for_start` on TEST UNIT READY
+  (mod.rs:155-186) before any capability or vendor command is issued, so the caps CDB was
+  never sent: what answers is TUR, reporting Working. The wait ends in the 180 s timeout
+  before the vendor caps are reached (a 60 s wrapper just cuts the loop). The activity
+  byte itself is in no artefact yet: one probe with `RUST_LOG=debug` would print the
+  `waiting` line (mod.rs:656-658) and name it. That is a stuck unit state (left over from
+  the aborted scan / the killed guest session), which a SCSI device reset or a front-panel
+  power cycle clears; a stacked probe only repeats it.
 - 02:51: `echo 1 > .../device/reset` was refused silently and delete+rescan failed
-  (`scsi_alloc_sdev: Allocation failure during SCSI scanning`), after which a rebind of
+  (`scsi_alloc_sdev: Allocation failure during SCSI scanning` - a kernel allocation
+  failure in the scan path, not a device error, so it says nothing about the scanner),
+  after which a rebind of
   `firewire_ohci` again ends in six `error status: 0:4` and `failed to login to LUN 0000`.
   The unit is not merely busy any more - it now refuses the login. A front-panel power
   cycle of the LS-4000 is the next step; the VM stays stopped until the host login reads
