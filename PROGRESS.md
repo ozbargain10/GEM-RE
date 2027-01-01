@@ -633,3 +633,45 @@ g4b_16b.tif from 18:45, so `records/stat` of g4b simply measures a different
 image.  What that does confirm: records -> stat -> noise_table -> inlut is the
 right chain and the noise_table transcription is bit-exact; the open question
 stays the records/stat input for a frame we can match.
+
+### Session note: attachdbg23 crash and the stat input question (1 Jan, 20:30 AEDT)
+
+- Second attachdbg23 on the same Nikon Scan process (20:23 scan, GEM 4 / ROC 0 / 14-bit)
+  crashed Nikon Scan during "Digital ROC/GEM Analysis" (20:28).  First attach of the
+  session (19:56-20:07) worked and produced the dbg23 dumps.  Treat attachdbg as
+  one-shot per Nikon Scan process.
+- The dbg23_stat/noise/inlut were computed by the DLL on the RAW scan input, not on
+  the GEM-processed output: the saved g4b_16b.tif is post-GEM, so feeding it into
+  records() gives a different stat.  To test the chain, scan the same frame with GEM
+  neutral / 14-bit (raw) and compare that TIFF against dbg23_stat.bin.
+
+### 14-bit raw + GEM 4 pair (1 Jan, 20:45 AEDT)
+
+- Scanned the same frame again in Nikon Scan with Post Processing off / GEM Neutral / ROC Neutral, 14-bit
+  (`raw_16b.tif`, 5959x3946). Uploaded to `gem-re/vmserve/raw_16b.tif` (141,297,300 B).
+  Note: the guest's PowerShell `UploadFile` posts multipart; the wrapper was stripped on the host
+  (payload starts at the first `\r\n\r\n`, ends at the trailing boundary).
+- With GEM neutral the DLL's GEM code never runs, so attachdbg23 dumped nothing - expected.
+- Registration between the two scans (g4b_16b, 18:49, and raw_16b, 20:34) is off by (dy,dx) = (4, -6) px
+  (zero-shift corr 0.40, aligned 0.82); means 32666 vs 31642 (3 % brighter at GEM 4).
+- Nikon GEM 4 band ratios at 14-bit, aligned pair (`band_ratios_14bit.json`):
+  600,600 0.163 / 0.073 / 0.045 | 1400,1600 0.272 / 0.088 / 0.057 | 2200,2400 0.194 / 0.087 / 0.054.
+  These are far lower than the 8-bit same-session pair (0.44 / 0.18 / 0.16), i.e. the 14-bit
+  numbers are not comparable with the earlier table - the two scans differ in exposure and position,
+  so this cross-session pair is not a clean baseline.
+
+### 14-bit port run: the port's VST is bit-depth dependent (1 Jan, 20:50 AEDT)
+
+- Port GEM 4 on `raw_16b.tif` (16-bit, 57 s): band ratios vs raw ~10x lower than Nikon's
+  GEM 4 on the 14-bit pair - 600,600 0.018 / 0.005 / 0.003; 1400,1600 0.138 / 0.022 / 0.012;
+  2200,2400 0.015 / 0.004 / 0.003 (Nikon at 14-bit, per-crop-aligned: 0.16/0.27/0.20 coarse band).
+  Registration of the two captures is per-crop (4,-7)(4,-6)(3,-5) - a global shift is not enough.
+- Controlled test, same pixels: `raw>>8` as uint8 vs the same 8-bit data x257 as uint16:
+  band ratios (coarse/fine) 0.385 / 0.049 vs 0.183 / 0.019 - **the port is not scale invariant in dtype**.
+  sigma_density identical (0.0378/0.0532/0.0642), but the measured `floor` differs: 0.327 (8-bit) vs 0.247 (16-bit).
+- Cause is `_vst_lut`: LUT[v] integrates f(v)=1/(sigma_d*v*ln10)^2 over **integer value units**, so an
+  8-bit and a 16-bit sample of the same brightness are not the same point on the curve; the cumulative
+  sum over 65535 steps is not 257x the sum over 255.  The DLL compares in 16-bit scale (inlut is
+  3x65536).
+- Consequence: the 8-bit-calibrated port cannot be judged against the DLL on 16-bit frames until the
+  LUT is normalised to a bit-depth-independent axis (or built the way the DLL builds it from the noise table).
