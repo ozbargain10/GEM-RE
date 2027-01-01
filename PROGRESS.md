@@ -768,3 +768,21 @@ stays the records/stat input for a frame we can match.
   and is not the saved TIFF.
 - inlut[65535] ch0 2.542 (dbg23 2.627); stat nonzero 792/632/573 (p119
   reference 785) - the measure layer again matches the port's shape.
+
+## VM runbook lessons (2 Jan, 00:55 AEDT)
+
+- agent.ps1 deadlock: the agent runs commands via cmd.exe /c and waits on the
+  pipe; a command that does `start "" exe` leaves the child holding the pipe,
+  PowerShell blocks until the child exits, and the agent stops answering
+  commands (out.txt stops updating).  Use `start "" /b prog <nul >nul` or run
+  the program from a separate Invoke-WmiMethod/WMIC process call.  When the
+  agent goes quiet, taskkill /f /im powershell.exe over VNC and relaunch.
+- vm.pid and vm.sh stop: vm.pid can be left root-owned after a kill, so vm.sh
+  stop fails silently; kill the qemu pid directly (sudo kill), rm -f vm.pid,
+  then vm.sh start.  A full stop/start of QEMU (not a guest reboot) is what
+  clears a wedged FireWire pass-through.
+- Greyed Preview/Scan and empty Film Type submenu: the FireWire wedge and
+  "no film loaded" look the same.  Discriminator: the Device > Film Type
+  submenu populations and Device > Eject greyed-out state track film presence
+  (empty + Eject greyed = no film), while PnP error code stays 0 in both cases.
+  Check those before rebooting a VM that may not be broken.
