@@ -169,7 +169,7 @@ power, i.e. amplitude vs power) in the strength/gain application.
   `testdata/` (captures), `harness/` (debugger sources), `lab/` (simulations),
   `native/` (early prototypes).
 - `~/AIWorkspace/PROJECTS/Coolscan/nkscan-film/` - the shipped port: `perf4000/gem.py`.
-- `~/AIWorkspace/gem-re/` - scratch: `serve/` (VM uploads), `drag/` (probes).
+- `~/AIWorkspace/PROJECTS/Coolscan/gem-re/` - scratch: `serve/` (VM uploads), `drag/` (probes).
 
 
 ## All four real strengths captured live, and the port matches (27 Dec)
