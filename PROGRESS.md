@@ -548,3 +548,10 @@ Retractions now written into GEM.md section 8 and 9:
 - Port check: dll_gem_coring(..., 6, 0.05) matches the DLL pair to mean|diff| 0.0001 / 0.0000 / 0.0000 (max 0.002); p3 0.287. Files saved as `testdata/live_gem4_14bit_{in,out}.bin`; test_gem_live_reference now loops level 4 with the 14-bit files - PASS.
 - Consequence: the coring and its strength at GEM 4 are exact; the GEM 4 finest-band residual is outside the coring (spectrum weight / what follows).
 - The agent script got stuck when `start` spawned attachdbg11 (inherited stdout pipe held the cmd.exe /c open) - kill the child to release it; prefer `start "" /b ... <nul >nul`.
+
+## Coring input comparison, GEM 4 14-bit (1 Jan, 19:10 AEDT)
+
+- Computed the port's vst densities for g4b_16b.tif (/tmp/g4b_dens.npy, 3x3946x5959) and its block spectra (494x745 blocks, 16x16, hop 8).
+- DLL core_in11 structure: rows 0 and 16 exactly zero (vertical Nyquist), DC zero; |z| mean rows 0..8 = 0.321/0.068/0.145; row 8 has a spike 8.68 at f_h = +-1.
+- Best full-frame |z| correlation block: (r=14, c=18), rho 0.934; port |z| mean 0.0120/0.0013/0.0013 (ratios 27x/51x/110x), Nyquist row not zero, row-8 shape concentrated at DC.
+- => the GEM 4 residual is in the spectrum that reaches the coring (scale + high-frequency content), not in the coring formula. Next: work out the DLL's density scale / pre-coring transform and compare like for like.
