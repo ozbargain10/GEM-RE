@@ -769,6 +769,20 @@ stays the records/stat input for a frame we can match.
 - inlut[65535] ch0 2.542 (dbg23 2.627); stat nonzero 792/632/573 (p119
   reference 785) - the measure layer again matches the port's shape.
 
+## FireWire hand-back: scanner enumerates but SBP-2 login fails (2 Jan, 02:30 AEDT)
+
+- After the host-side check (stop VM, rebind 0000:03:00.0 to firewire_ohci), dmesg shows the
+  controller up as card 50, fw0 controller GUID 0011066655458319 and the scanner as fw1
+  GUID 0090b54001ffffff, then `firewire_sbp2 fw1.0: error status: 0:4` x6 and
+  `failed to login to LUN 0000`. So the scanner enumerates but refuses the SBP-2 login; no /dev/sg0 appears.
+- `perf4000 status` therefore reports no scanner, and `perf4000 recover` returns rc=0 with no output.
+- Handing the controller back to vfio-pci and booting the VM gives a FireWire device the guest
+  cannot talk to: Nikon Scan 4.0 stalls on its splash ('Not Responding') and then dies.
+  No Preview/Scan, no scan, no dbg26 dump. A VM reboot does not help - the scanner needs a
+  power cycle (front panel on/off) before the host login will succeed again.
+- Also: the in-guest `agent.ps1` poll loop stopped (and out.txt was removed) at the moment
+  `start "" Nikon Scan.exe` was issued; relaunching the agent via Win+R restored it.
+
 ## VM runbook lessons (2 Jan, 00:55 AEDT)
 
 - agent.ps1 deadlock: the agent runs commands via cmd.exe /c and waits on the
