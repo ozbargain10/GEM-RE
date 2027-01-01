@@ -781,11 +781,16 @@ stays the records/stat input for a frame we can match.
   stop fails silently; kill the qemu pid directly (sudo kill), rm -f vm.pid,
   then vm.sh start.  A full stop/start of QEMU (not a guest reboot) is what
   clears a wedged FireWire pass-through.
-- Greyed Preview/Scan and empty Film Type submenu: the FireWire wedge and
-  "no film loaded" look the same.  Discriminator: the Device > Film Type
-  submenu populates and Device > Eject greyed-out state track film presence
-  (empty + Eject greyed = no film), while PnP error code stays 0 in both cases.
-  Check those before rebooting a VM that may not be broken.
+- Greyed Preview/Scan: the FireWire wedge and "no film loaded" look the same,
+  a reboot of the VM (or a QEMU cold restart) is the only thing known to clear
+  the wedge, PnP error code stays 0 in both cases, and there is no working
+  discriminator yet.  Checked 2 Jan 02:09 AEDT: the Device > Film Type submenu
+  was fully populated (Positive / Neg (Color) / Neg (Mono) / Kodachrome) while
+  Preview and Scan were greyed and a click on Preview did nothing, so the
+  submenu does NOT track film presence.  (An empty "-Film-Types-" submenu was
+  seen once at 02:55 host, right after a taskkill of Nikon Scan, i.e. a
+  half-dead DS rather than an empty holder.)  The state to read is the
+  Enable/disable state of the Preview and Scan buttons themselves.
 - `twclient.exe list` does NOT prove the bus is alive: it only opens the DSM
   and lists identities (the DS is registered and answers), never OPENDS.  With
   Nikon Scan running, `twclient.exe caps` fails at OPENDS (rc=1) because the DS
