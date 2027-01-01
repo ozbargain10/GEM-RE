@@ -10,7 +10,7 @@ decompilation (Ghidra 11.3.2), and a harness that loads the DLL under Wine on
 Linux and drives its exported API. Where something is not yet established it
 says so.
 
-Date: 2026-12-27 (Australia/Melbourne).
+Date: 2027-01-02 (Australia/Melbourne).
 
 ---
 
@@ -1487,8 +1487,13 @@ record on the autofocus-drifted family, not an acceptance test.
   orientation (256-sample correlation 0.43; 16x16 shape search 0.62..0.79),
   and raw row 0 is all 65535 where the DLL strip is not - the in-scan frame is
   not the saved TIFF, confirmed directly.  dbg25 ctx: lmax 65062.9, lmin
-  5900.4, nmax 25027.1 (per-run, unlike dbg23's 54937/819/24373).  Next:
-  dump all 48 row pointers for a real 16x16 block, and a longer strip.
+  5900.4, nmax 25027.1 (per-run, unlike dbg23's 54937/819/24373).  The ctx
+  differing between two runs on the same slide is also consistent with a
+  per-run auto-exposure or gain applied before GEM, so "a pre-curve transform"
+  is the leading hypothesis, not a finding: the per-run variation is the open
+  fact, the mechanism is untested.  Next: dump all 48 row pointers for a
+  real 16x16 block, and a longer strip - and read ctx just after MEAS to see
+  which scalars the DLL derives per scan.
 
 **The DLL's own input LUT, dumped at last (2027-01-01 20:07 AEDT,
   `attachdbg23` on FUN_100183a0).**  `gem-re/vmserve/dbg23_inlut.bin`
