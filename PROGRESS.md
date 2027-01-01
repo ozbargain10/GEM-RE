@@ -811,6 +811,7 @@ stays the records/stat input for a frame we can match.
 - 03:02: the 240 s `perf4000 status` on a clean 02:57 login (`logged in to LUN 0000 (0 retries)`, `sg0` attached) printed `FireWire link looks down (timed out after 180s); reloading firewire_ohci and retrying once` then `cannot open: io error: No such file or directory`. Both halves are the **Python wrapper's** heuristic, not a driver diagnosis: the message is `session.py:121-126` `call_with_recovery`, fired because the exception text matched `LINK_LOSS_MARKERS` (where `timed out` is a marker, `session.py:75-84`); the driver's own error is just `timed out after 180s` (`src/nkscan/src/transport/mod.rs:32`, the TUR wait). **Order matters:** the 180 s TUR timeout comes first, then the wrapper itself unloads and reloads `firewire_ohci`, and the six `error status: 0:4` login refusals come straight after that reload (dmesg 1597647-1597651). So the automatic recovery step may be causing the refusal rather than observing it - a probe with recovery disabled (`session.open_session(recover=False)`) is the next host-side test, and nothing else was tried after the reload, so `host levers exhausted` was too strong before that. A 45 s wrapper only cuts the 180 s wait: a probe needs >= 200 s. If the disabled-recovery probe also times out, the LS-4000 needs a front-panel power cycle.
 - Also: the in-guest `agent.ps1` poll loop stopped (and out.txt was removed) at the moment
   `start "" Nikon Scan.exe` was issued; relaunching the agent via Win+R restored it.
+- 03:06: recovery-disabled probe on a clean 03:03 login (open_session(recover=False), timeout 240): `TransportError timed out after 180s` - no reload, no login refusal, /dev/sg0 still attached. So the six 0:4 refusals after a recovery reload were a side effect, not the cause: the unit logs in and then does not answer TEST UNIT READY at all. Host-side levers are now genuinely exhausted; the LS-4000 needs a front-panel power cycle.
 
 ## VM runbook lessons (2 Jan, 00:55 AEDT)
 
@@ -855,3 +856,4 @@ stays the records/stat input for a frame we can match.
   earlier attempt used 0x100A/0x1004 with DAT_STATUS and returned rc=0 with an
   untouched container - that was a wrong-message query, not evidence about the
   DS.
+
