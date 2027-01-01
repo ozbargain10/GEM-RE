@@ -795,6 +795,12 @@ stays the records/stat input for a frame we can match.
   settles. That is a stuck unit state (left over from the aborted scan / the killed guest
   session), which a SCSI device reset or a front-panel power cycle clears; a stacked probe
   only repeats it.
+- 02:51: `echo 1 > .../device/reset` was refused silently and delete+rescan failed
+  (`scsi_alloc_sdev: Allocation failure during SCSI scanning`), after which a rebind of
+  `firewire_ohci` again ends in six `error status: 0:4` and `failed to login to LUN 0000`.
+  The unit is not merely busy any more - it now refuses the login. A front-panel power
+  cycle of the LS-4000 is the next step; the VM stays stopped until the host login reads
+  clean again.
 - Also: the in-guest `agent.ps1` poll loop stopped (and out.txt was removed) at the moment
   `start "" Nikon Scan.exe` was issued; relaunching the agent via Win+R restored it.
 
