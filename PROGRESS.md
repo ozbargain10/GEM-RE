@@ -594,3 +594,16 @@ Retractions now written into GEM.md section 8 and 9:
   constant to x=4080, then 13.8 / 11.5 / 9.1 at 16k/32k/65k).  dll[65535] =
   2.627 / 4.202 / 5.013.  The DLL normalises by that max (ctx+0x58).
 - Comparison script: `harness/cmp_inlut.py`.
+
+### Follow-up: block identity still unresolved (20:15 AEDT)
+
+- With the DLL inlut applied to g4b, the port's spectrum for the block that
+  would be coring-call 2000 at (2,510) is exactly zero (the whole top band
+  saturates to 65535, the inlut is constant there, so the block after
+  mean-subtraction is flat).
+- Searching all 368k blocks of the green channel (DLL inlut, centred layout,
+  |z| up to row 8) for the shape of the DLL's core_in[1] gives a best Pearson
+  rho of only 0.492 (block 220,18).  So the dump cannot be tied to a block by
+  shape - whether calls map 1:1 to blocks in row-major order, or the DLL
+  permutes/orders differently, is still open.  No claim about the pre-coring
+  spectrum is made from the core dump.
