@@ -705,3 +705,28 @@ stays the records/stat input for a frame we can match.
 - Still mismatched: port stat 8403/6843/5358 nonzero cells vs DLL 785/644/567,
   corr ~0 in both orientations.  Binning is exact (p119), so next is a dump of
   the DLL's record array in the VM to compare per block.
+
+## Measure layer settles: records and stat match the DLL (1 Jan, 23:15 AEDT)
+
+- Recovered the cancelled Qwen leg (c00314c9) from the journal; re-ran with its
+  findings and finished the comparison in the main chat.
+- Record dump `p119_records_measure.bin` (mode-6 wine run): 38,766 = 12,922
+  blocks x 3 ch x 24 B; int32 flag @0, f32 level @4, f32 noise @8, f32 weight
+  @20; block-major over 91 x 142; written = even-even grid (3,266) + corner
+  block (141,90).  Input `src_rocC_x257.bin` is interleaved HxWx3 uint16
+  (1469 x 2275 x 3 = 10,025,925).
+- With `valid_mask()` = MASK_ZEROS (89 zeros, 0x1005fd30) and `block_step=2`:
+  flag 3266/3266 per channel; level max|d| 0.0020; noise rel max 1.1e-5;
+  weight max|d| 2.3e-6; ctx lmax 54937.1626 (ref 54937.1641), lmin 819.4839,
+  nmax 24423.7377 (ref 24423.748), 0x44 60236.0813, 0x48 409.7420.
+- The 21:57 mask-by-mode/DPI change was wrong: the mode-6 tables give noise
+  6-16% low.  Reverted (tables kept, unused).
+- The ctx range is over ALL written records (lmin 819.48) - the flagged-only
+  variant (the 21:57 change) gave 1264.68.  Reverted to all records.
+- stat vs the DLL's own p119 stat (p119_n2d_measure.bin): corr 0.99996-0.99997,
+  mean|d| < 1e-6.  Residual: one cell per channel (max 0.05) = the DLL's corner
+  block (141,90) which the port's step-2 grid does not include.
+- The dbg23_stat mismatch (785 vs 7445 nonzero) is NOT a port bug: the DLL
+  measured the frame as passed in during the scan, while g4b_16b.tif is the
+  saved, tone-curved output (port nmax 7143 vs DLL 24373).
+- Regression test added: tests/test_dllmeasure_p119.py (PASS).
