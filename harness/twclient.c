@@ -249,29 +249,29 @@ int main(int argc, char **argv) {
     }
 
     if (!strcmp(argv[1], "online")) {
-        /* CAP_DEVICEONLINE = 0x100A: TWAIN status query, DG_CONTROL/DAT_STATUS/MSG_GET */
+        /* Real TWAIN ids (twain.h): CAP_FEEDERENABLED 0x1002,
+           CAP_FEEDERLOADED 0x1003, CAP_DEVICEONLINE 0x100f.
+           These are capabilities -> DG_CONTROL / DAT_CAPABILITY / MSG_GETCURRENT. */
+        static const struct { const char *name; TW_UINT16 id; } caps[] = {
+            {"CAP_DEVICEONLINE", 0x100f},
+            {"CAP_FEEDERENABLED", 0x1002},
+            {"CAP_FEEDERLOADED", 0x1003},
+        };
+        int k;
         TW_CAPABILITY cap;
         TW_UINT16 *p;
-        memset(&cap, 0, sizeof cap);
-        cap.Cap = 0x100A;
-        rc = call(DG_CONTROL, DAT_STATUS, MSG_GET, &cap);
-        printf("STATUS CAP_DEVICEONLINE rc=%u type=%u\n", rc, cap.ConType);
-        if (cap.hContainer) {
-            p = (TW_UINT16 *)GlobalLock(cap.hContainer);
-            printf("  type=%u n=%u value=%u\n", p[0], p[1], p[2]);
-            GlobalUnlock(cap.hContainer);
-            GlobalFree(cap.hContainer);
-        }
-        /* CAP_FEEDERLOADED = 0x1004: 1 = a frame is loaded */
-        memset(&cap, 0, sizeof cap);
-        cap.Cap = 0x1004;
-        rc = call(DG_CONTROL, DAT_CAPABILITY, MSG_GETCURRENT, &cap);
-        printf("CAP_FEEDERLOADED rc=%u type=%u\n", rc, cap.ConType);
-        if (cap.hContainer) {
-            p = (TW_UINT16 *)GlobalLock(cap.hContainer);
-            printf("  type=%u n=%u value=%u\n", p[0], p[1], p[2]);
-            GlobalUnlock(cap.hContainer);
-            GlobalFree(cap.hContainer);
+        for (k = 0; k < 3; k++) {
+            memset(&cap, 0, sizeof cap);
+            cap.Cap = caps[k].id;
+            rc = call(DG_CONTROL, DAT_CAPABILITY, MSG_GETCURRENT, &cap);
+            printf("%s (0x%04x) rc=%u type=%u", caps[k].name, caps[k].id, rc, cap.ConType);
+            if (cap.hContainer) {
+                p = (TW_UINT16 *)GlobalLock(cap.hContainer);
+                printf("  itemtype=%u n=%u value=%u", p[0], p[1], p[2]);
+                GlobalUnlock(cap.hContainer);
+                GlobalFree(cap.hContainer);
+            }
+            printf("\n");
         }
         dsm(&origin, NULL, DG_CONTROL, DAT_IDENTITY, MSG_CLOSEDS, &dest);
         dsm(&origin, NULL, DG_CONTROL, DAT_PARENT, MSG_CLOSEDSM, NULL);

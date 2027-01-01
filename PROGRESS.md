@@ -792,7 +792,11 @@ stays the records/stat input for a frame we can match.
   is already open; with Nikon Scan closed it returns OPENDS rc=0 and the cap
   list.  `twclient.exe online` (added 2 Jan 02:00) queries CAP_DEVICEONLINE
   (DG_CONTROL/DAT_STATUS/MSG_GET, 0x100A) and CAP_FEEDERLOADED (0x1004):
-  CAP_DEVICEONLINE came back rc=0 but ConType 0 with INT16 0 and
-  CAP_FEEDERLOADED rc=1 - the Nikon DS does not implement either cleanly, so
-  the status probe is inconclusive and the GUI submenu state remains the only
+  The first `online` attempt used wrong ids and the wrong message (0x100A by
+  DAT_STATUS); corrected against twain.h: CAP_FEEDERENABLED 0x1002,
+  CAP_FEEDERLOADED 0x1003, CAP_DEVICEONLINE 0x100f, queried with
+  DG_CONTROL / DAT_CAPABILITY / MSG_GETCURRENT.  All three return rc=1
+  (TWRC_FAILURE) and none appears in the DS's CAP_SUPPORTEDCAPS list, so the
+  Nikon DS does not implement the standard feeder/online caps at all and the
+  TWAIN route cannot discriminate; the GUI submenu state remains the only
   working discriminator.
