@@ -745,3 +745,26 @@ stays the records/stat input for a frame we can match.
   for this frame because the DLL measured a different frame (nmax 24373 vs
   7143 on the saved TIFF).
 - Next: dump the DLL's input frame at FUN_10017140 entry in the VM.
+
+## DRAGCore input captured (2 Jan, 00:30 AEDT)
+
+- Rebooted the VM (FireWire wedged after the first attempt: "data transfer
+  error" messages), relaunched the agent and Nikon Scan, then ran a GEM 4 /
+  ROC 0 / 14-bit scan with attachdbg25 (new breakpoint BP_DRAG at
+  DRAGCore 0x1000e4f0 = base+0xe4f0).
+- DRAG hit 1..3: stk[1] (param_1) is an array of 16 row pointers per
+  channel; the first three dwords are rows 0,1,2 of ch0
+  (0x11fc0020, 0x11fc1716, 0x11fc2e0c -> row stride 0x16F6 = 5878 B = 2939
+  samples).  Hit 2 and 3 are the same row +0x20 and +0x40 (16-sample step),
+  so the blocks advance along x by 16 samples.
+- So the 512 B dumps (dbg25_blk_{hit}_{0..2}.bin) are 256 consecutive
+  samples of one row strip, not a 16x16 tile.  Sample-strip stats: mean
+  64004, min 61291, max 65535, 13.7% saturated (ch0).
+- No match to raw_16b.tif or g4b_16b.tif in any channel or orientation:
+  256-sample strip correlation 0.43 max, 16x16 shape search 0.62..0.79,
+  9 orientations <= 0.62.  raw row 0 is all 65535, the DLL strip is not.
+- dbg25 ctx: lmax 65062.9, lmin 5900.4, nmax 25027.1, n_int 40.378 (differs
+  from dbg23's 54937/819/24373/13.01) - the in-scan frame differs per run
+  and is not the saved TIFF.
+- inlut[65535] ch0 2.542 (dbg23 2.627); stat nonzero 792/632/573 (p119
+  reference 785) - the measure layer again matches the port's shape.
