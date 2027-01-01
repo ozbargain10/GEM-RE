@@ -790,13 +790,19 @@ stays the records/stat input for a frame we can match.
   and lists identities (the DS is registered and answers), never OPENDS.  With
   Nikon Scan running, `twclient.exe caps` fails at OPENDS (rc=1) because the DS
   is already open; with Nikon Scan closed it returns OPENDS rc=0 and the cap
-  list.  `twclient.exe online` (added 2 Jan 02:00) queries CAP_DEVICEONLINE
-  (DG_CONTROL/DAT_STATUS/MSG_GET, 0x100A) and CAP_FEEDERLOADED (0x1004):
-  The first `online` attempt used wrong ids and the wrong message (0x100A by
-  DAT_STATUS); corrected against twain.h: CAP_FEEDERENABLED 0x1002,
-  CAP_FEEDERLOADED 0x1003, CAP_DEVICEONLINE 0x100f, queried with
+  list.
+- Film-presence probe (`twclient.exe online`; source harness/twclient.c, ids
+  checked against the vendored harness/twain.h): CAP_DEVICEONLINE 0x100f,
+  CAP_FEEDERENABLED 0x1002, CAP_FEEDERLOADED 0x1003, each queried with
   DG_CONTROL / DAT_CAPABILITY / MSG_GETCURRENT.  All three return rc=1
-  (TWRC_FAILURE) and none appears in the DS's CAP_SUPPORTEDCAPS list, so the
-  Nikon DS does not implement the standard feeder/online caps at all and the
-  TWAIN route cannot discriminate; the GUI submenu state remains the only
-  working discriminator.
+  (TWRC_FAILURE) with an empty container, and none of the three is in the list
+  the DS returns for CAP_SUPPORTEDCAPS (0x1005), which has 19 entries: 0x0000
+  0x1108 0x110c 0x8001 0x8002 0x0001 0x0100 0x1120 0x1112 0x1111 0x111f 0x112b
+  0x111c 0x0101 0x0102 0x0103 0x1118 0x1119 0x1005.  So the Nikon DS does not
+  implement the standard feeder/online caps and the TWAIN route cannot
+  discriminate film presence; the GUI submenu state remains the only working
+  discriminator.  Evidence: harness/twain.h (vendored header) and
+  gem-re/vmserve/twonline.txt (the list/caps/online console output).  An
+  earlier attempt used 0x100A/0x1004 with DAT_STATUS and returned rc=0 with an
+  untouched container - that was a wrong-message query, not evidence about the
+  DS.
