@@ -556,3 +556,4 @@ Retractions now written into GEM.md section 8 and 9:
 - Best full-frame |z| correlation block: (r=14, c=18), rho 0.934; port |z| mean 0.0120/0.0013/0.0013 (ratios 27x/51x/110x), Nyquist row not zero, row-8 shape concentrated at DC.
 - => the GEM 4 residual is in the spectrum that reaches the coring (scale + high-frequency content), not in the coring formula. Next: work out the DLL's density scale / pre-coring transform and compare like for like.
 - Found the port's block window differs from the DLL's: DLL W = sqrt(0.125(1+cos)(1+cos)), peak 0.700, sum(W^2)=32; port `_window()` = hanning(18)[1:-1] product, peak 0.983, sum 80.5, ratio up to 2.01. To test: switch the port window to W and see whether the GEM 4 finest band moves.
+- Window test (W vs Hann) on a g0 crop at GEM 4: ratios 0.298/0.104/0.063 (W) vs 0.328/0.107/0.064 (Hann); Nikon 0.443/0.175/0.164. Not the cause.
