@@ -557,3 +557,16 @@ Retractions now written into GEM.md section 8 and 9:
 - => the GEM 4 residual is in the spectrum that reaches the coring (scale + high-frequency content), not in the coring formula. Next: work out the DLL's density scale / pre-coring transform and compare like for like.
 - Found the port's block window differs from the DLL's: DLL W = sqrt(0.125(1+cos)(1+cos)), peak 0.700, sum(W^2)=32; port `_window()` = hanning(18)[1:-1] product, peak 0.983, sum 80.5, ratio up to 2.01. To test: switch the port window to W and see whether the GEM 4 finest band moves.
 - Window test (W vs Hann) on a g0 crop at GEM 4: ratios 0.298/0.104/0.063 (W) vs 0.328/0.107/0.064 (Hann); Nikon 0.443/0.175/0.164. Not the cause.
+
+## GEM 4 block identity corrected (1 Jan, 19:25 AEDT)
+
+- Re-ran the whole-frame block search with the centred 16x16 layout: best
+  Pearson rho on |z| is 0.66-0.73 (ch0/1/2), not the 0.934 reported earlier,
+  so the "port is 27x/51x/110x softer than the DLL" line is withdrawn (GEM.md
+  edited in place).
+- The 2000th coring call, if 1:1 with blocks in row-major order, is block
+  (r=2, c=510) - the saturated top band (65535).  Its port spectrum is two
+  lines (4.25 at f_h=+-1 row 8, 1.93 at row 7) and zero elsewhere; the DLL's
+  has the same spikes at 8.68 / 2.93 plus a ~0.15 floor over all 153 bins.
+- So the difference is spectral shape (high-frequency content), not scale.
+  The DLL hit-to-block mapping is still unproven.
