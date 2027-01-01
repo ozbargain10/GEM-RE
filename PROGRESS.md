@@ -687,3 +687,21 @@ stays the records/stat input for a frame we can match.
   22->120; ch2 34->72 vs 8->148.  Port `dllmeasure.stat` vs `dbg23_stat.bin`:
   corr ~0, 7445 vs 785 nonzero cells.  records/stat is the next suspect.
 - perf4000 0.4.32 built and installed.
+
+## GEM measure: mask table and ctx ranges (1 Jan, 21:50-22:00 AEDT)
+
+- FUN_1000dca0 picks the 17x17 validity mask by mode and dpi: mode 6/7
+  dpi>=4000 -> 0x1005f420 (33 zeros, 256 bins), mode 6/7 below -> 0x1005eb10
+  (70 zeros), mode 8 below -> 0x1005fd30 (89 zeros, the old MASK_ZEROS).
+  dllmeasure.py hard-coded the mode-8 table; LS-4000 at 4000 dpi is mode 6.
+  Patched: valid_mask(mode, dpi) + records(mask_mode, dpi).
+- ctx ranges from the p119 wine records (the DLL's own array): lmax =
+  max level over level!=0 (54937.164 = ctx+0x38), lmin = min nonzero level
+  (819.4839 = ctx+0x3c), nmax = max noise (24423.748 = ctx+0x40), 0x44/0x48 =
+  means with pmax 65535 / pmin 0.  Patched: ctx over the flagged records.
+- With the hi mask on raw_16b.tif: nmax 23297.8 (DLL 24373.06), flagged ch0
+  level min 6052.00 (DLL 6052.46) - consistent with the DLL having measured a
+  slightly different scan of the same frame (the 20:02 one).
+- Still mismatched: port stat 8403/6843/5358 nonzero cells vs DLL 785/644/567,
+  corr ~0 in both orientations.  Binning is exact (p119), so next is a dump of
+  the DLL's record array in the VM to compare per block.
