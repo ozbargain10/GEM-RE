@@ -570,3 +570,13 @@ Retractions now written into GEM.md section 8 and 9:
   has the same spikes at 8.68 / 2.93 plus a ~0.15 floor over all 153 bins.
 - So the difference is spectral shape (high-frequency content), not scale.
   The DLL hit-to-block mapping is still unproven.
+
+## GEM 4: VST_NOISE_TABLE tried (1 Jan, 19:27 AEDT)
+
+- Port level 4 with the DLL's noise-table LUT on the three g0 crops:
+  f9^2 1.06 -> 0.80/0.52/0.27, 0.84/0.51/0.28, 0.78/0.47/0.24;
+  f9^2 1.90 -> 0.56/0.26/0.12, 0.66/0.30/0.15, 0.52/0.24/0.10.
+  Nikon g4 0.25/0.13/0.15, 0.44/0.18/0.16, 0.31/0.15/0.16.
+  Shipped LUT: 0.23/0.09/0.04, 0.44/0.15/0.08, 0.33/0.12/0.06.
+- Noise-table LUT fixes the top band but under-filters the coarse bands;
+  no single f9^2 fits both.  Not the missing piece on its own.
